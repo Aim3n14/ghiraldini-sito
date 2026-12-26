@@ -51,7 +51,7 @@ const q = matchMedia('(min-width:1500px) and (min-height:501px),(min-width:761px
 const NF = q ? 36 : 72, ANTE = {}; /* ANTE: anteprime leggere di tutta la casa, sempre pronte */
 const immagine = n => (FOTO[n] && FOTO[n].im) || ANTE[n];
 const prendi = n => FOTO[n] || (FOTO[n] = { p: carica(`img/${q}${n}.webp`).then(im => { if (im && FOTO[n]) FOTO[n].im = im; else delete FOTO[n]; sporco = true; return im; }) });
-async function prendiFilm(v) { if (FILM[v]) return; const f = FILM[v] = []; const lav = async k => { for (let i = k; i < NF && FILM[v] === f; i += 8) f[i] = await carica(`img/${q}${v}/${String(i).padStart(2, '0')}.webp`); }; await Promise.all([...Array(8).keys()].map(lav)); sporco = true; }
+async function prendiFilm(v) { if (FILM[v]) return; const f = FILM[v] = []; const lav = async k => { for (let i = k; i < NF && FILM[v] === f; i += 8) f[i] = await carica(`img/${q}${v}/${String(i).padStart(2, '0')}.webp`); }; await Promise.all([...Array(8).keys()].map(lav)); f.pronto = f.filter(Boolean).length === NF; sporco = true; }
 async function caricaTutto() { await prendi('sera').p; await Promise.all(SOSTE.slice(1).map(s => carica(`img/a/${s.img}.webp`).then(im => { ANTE[s.img] = im; sporco = true; }))); vicini(0); }
 /* si carica solo ciò che sta per servire; i video lontani si liberano */
 function vicini(i) { for (const k of [i, i + 1, i - 1, i + 2, i + 3]) if (SOSTE[k]) prendi(SOSTE[k].img); SOSTE.forEach((s, k) => { if (!s.poi || !s.poi.v) return; if (scrollY > 0 && k >= i - 1 && k <= i + 2) prendiFilm(s.poi.v); else if (Math.abs(k - i) > (stretto() ? 3 : 5)) delete FILM[s.poi.v]; }); if (stretto()) SOSTE.forEach((s, k) => { if (Math.abs(k - i) > 4 && s.img !== 'sera' && s.img !== 'prima' && FOTO[s.img] && FOTO[s.img].im) delete FOTO[s.img]; }); /* sul telefono si tiene in memoria solo ciò che è vicino */ }
@@ -107,12 +107,13 @@ function scena(k, n, linea = 1, r = quadro(n)) {
   return !!im;
 }
 function lama(x) { c.setTransform(R, 0, 0, R, 0, 0); let g = c.createLinearGradient(x - 50, 0, x + 50, 0); g.addColorStop(0, 'rgba(92,141,255,0)'); g.addColorStop(.5, 'rgba(92,141,255,.5)'); g.addColorStop(1, 'rgba(92,141,255,0)'); c.fillStyle = g; c.fillRect(x - 50, 0, 100, A); c.fillStyle = '#e6eeff'; c.fillRect(x - 1, 0, 2, A); }
+let inCorso = -1, conFilm = false;
 function disegna(i, f) {
-  const a = SOSTE[i], b = SOSTE[i + 1];
+  const a = SOSTE[i], b = SOSTE[i + 1]; if (!f || a.poi.t !== 'video') inCorso = -1;
   if (!f || !b) { scena(c, a.img, 1); blu(a.img, dolce(filo)); if (a.g === 'risultato') confronta(); return; }
   if (a.poi.t === 'lama') { const primo = i === 0, s = primo ? tra(0, .42, f) : dolce(f), r = mescola(quadro(a.img), quadro(b.img), dolce(f)); scena(c, a.img, 1, r); c.save(); c.setTransform(R, 0, 0, R, 0, 0); c.beginPath(); c.rect(0, 0, W * s, A); c.clip(); scena(c, b.img, primo ? tra(.42, 1, f) : 1, r); c.restore(); if (s > .001 && s < .999) lama(W * s); return; }
   if (a.poi.t === 'stendi') { const r = mescola(quadro(a.img), quadro(b.img), dolce(f)); scena(c, a.img, 1, r); if (!immagine(b.img)) return; const d = a.poi.d, X = r.x + r.w * d[0], Y = r.y + r.h * d[1], X2 = r.x + r.w * d[2], Y2 = r.y + r.h * d[3]; c2.globalCompositeOperation = 'source-over'; scena(c2, b.img, 1, r); c2.setTransform(R, 0, 0, R, 0, 0); const g = c2.createLinearGradient(X, Y, X2, Y2), s = dolce(f) * 1.06; g.addColorStop(0, `rgba(0,0,0,${s > 0 ? 1 : 0})`); if (s < 1) { g.addColorStop(lim(s - .05), '#000'); g.addColorStop(lim(s), 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)'); } c2.globalCompositeOperation = 'destination-in'; c2.fillStyle = s >= 1 ? '#000' : g; c2.fillRect(0, 0, W, A); c2.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(T2, 0, 0); return; }
-  const film = FILM[a.poi.v], im = film && (film[Math.round(f * (NF - 1))]), r = mescola(quadro(a.img), quadro(b.img), dolce(f)); /* video */
+  const film = FILM[a.poi.v]; if (inCorso !== i) { inCorso = i; conFilm = !!film && !!film.pronto; } const im = film && conFilm && (film[Math.round(f * (NF - 1))]), r = mescola(quadro(a.img), quadro(b.img), dolce(f)); /* video */
   const sfuma = (n, o) => { if (o <= 0) return; c.globalAlpha = o; scena(c, n); c.globalAlpha = 1; };
   if (im) { stampa(c, im, r); sfuma(a.img, 1 - f / .06); sfuma(b.img, (f - .92) / .08); } else { scena(c, a.img); sfuma(b.img, tra(.3, .7, f)); }
 }
@@ -146,18 +147,34 @@ function scrivi(i, f) {
 let voceOra = '', aperta = null; /* aperta: 'contatti', 'progetti' o niente */ const sez = ['servizi', 'come', 'storia', 'clienti', 'lavoro', 'domande'];
 function evidenzia() {  let s = aperta || (viaggioIn ? SOSTE[dove(v)[0]].g : ''); if (!viaggioIn && !aperta) for (const id of sez) if ($('#' + id).getBoundingClientRect().top < innerHeight * .4) s = id; if (s === voceOra) return; voceOra = s; $$('.lista a').forEach(a => a.classList.toggle('qui', a.hash === '#' + s)); }
 
+/* ---------- con le dita: un gesto, una fermata ---------- */
+/* dentro la casa lo scorrimento libero è spento (touch-action in stile.css): ogni gesto fa partire il passaggio intero e nessun tocco lo interrompe */
+const ingrandita = () => !!window.visualViewport && visualViewport.scale > 1.05, nellaCasa = e => !ingrandita() && !!(e.target.closest && e.target.closest('#palco'));
+let gesto = null, meta = -1, metaDa = 0, trattieni = 0;
+function passo(d) {
+  const ora = performance.now(), U = SOSTE.length - 1; let n;
+  if (anima && meta >= 0) { if (ora - metaDa < 320) return; n = meta + d; } else { const p = (scrollY - base()) / H(); if (p > TOT + .02) n = d > 0 ? U + 1 : U; else { const [i, f] = dove(p); n = f ? (d > 0 ? i + 1 : i) : i + d; } }
+  if (n < 0) return; const t = (SOSTE[Math.min(n, n - d)] || {}).poi, ms = n > U || !t ? 650 : t.t === 'video' ? 1150 : n + (d < 0) === 1 ? 1100 : 760;
+  clearTimeout(timer); scorri(n > U ? base() + VG.offsetHeight : yDi(n), ms); meta = Math.min(n, U + 1); metaDa = ora;
+}
+$('#palco').addEventListener('touchstart', e => { gesto = e.touches.length > 1 || ingrandita() ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+$('#palco').addEventListener('touchmove', e => { if (!gesto) return; if (e.touches.length > 1) { gesto = null; return; } const x = e.touches[0].clientX - gesto.x, y = e.touches[0].clientY - gesto.y; if (Math.abs(y) < 16 || Math.abs(y) < Math.abs(x) * 1.2) return; gesto = null; passo(y < 0 ? 1 : -1); }, { passive: true });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => document.documentElement.classList.toggle('ingrandita', ingrandita()));
+/* risalendo dalle altre sezioni lo slancio si ferma all'ultima fermata, invece di attraversare la casa */
+function frena() { const u = yDi(SOSTE.length - 1), ora = performance.now(); if (anima || scrollY >= u) return; if (yPrec > u && matchMedia('(pointer:coarse)').matches && !salto && !ingrandita()) { trattieni = ora + 380; const r = document.documentElement.style; r.overflow = 'hidden'; setTimeout(() => { if (!sopra()) r.overflow = ''; }, 90); } if (ora < trattieni) scrollTo({ top: u, behavior: 'instant' }); }
+
 /* ---------- mai fermi a metà di un passaggio ---------- */
 let richiesta = 0, anima = 0, timer = 0, toccando = false, verso = 1, yPrec = 0;
-function ferma() { richiesta++; cancelAnimationFrame(anima); anima = 0; }
+function ferma() { meta = -1; richiesta++; cancelAnimationFrame(anima); anima = 0; }
 function scorri(y, ms) { ferma(); const da = scrollY, t0 = performance.now(); if (calma) return scrollTo(0, y); const p = t => { const x = lim((t - t0) / ms); scrollTo(0, da + (y - da) * (x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2)); if (x < 1) anima = requestAnimationFrame(p); else anima = 0; }; anima = requestAnimationFrame(p); }
 function assesta() { if (anima || toccando) return; const y = scrollY - base(), p = y / H(); if (p < 0 || p > TOT) return; const [i, f] = dove(p); if (!f) return; const n = verso > 0 ? (f > .12 ? i + 1 : i) : (f < .88 ? i : i + 1), s = SOSTE[n], arr = n === i ? s.b - .04 : s.a + .04, d = Math.abs(arr - p); scorri(base() + arr * H(), 220 + d * 560); }
-addEventListener('scroll', () => { if (scrollY !== yPrec) verso = scrollY > yPrec ? 1 : -1; yPrec = scrollY; clearTimeout(timer); if (!anima) timer = setTimeout(assesta, 150); }, { passive: true });
-addEventListener('wheel', ferma, { passive: true }); addEventListener('touchstart', () => { toccando = true; ferma(); }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { toccando = false; clearTimeout(timer); timer = setTimeout(assesta, 180); }, { passive: true });
+addEventListener('scroll', () => { frena(); if (scrollY !== yPrec) verso = scrollY > yPrec ? 1 : -1; yPrec = scrollY; clearTimeout(timer); if (!anima) timer = setTimeout(assesta, 150); }, { passive: true });
+addEventListener('wheel', ferma, { passive: true }); addEventListener('touchstart', e => { if (nellaCasa(e)) return; toccando = true; ferma(); }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { toccando = false; clearTimeout(timer); timer = setTimeout(assesta, 180); }, { passive: true });
 addEventListener('keydown', e => { if (!sopra() && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) { ferma(); if (!viaggioIn || e.target.closest('input,textarea,select,button,a,summary') || !['ArrowDown', 'ArrowUp'].includes(e.key)) return; const [i, f] = dove((scrollY - base()) / H()), n = e.key === 'ArrowDown' ? i + 1 : f ? i : i - 1; if (SOSTE[n]) { e.preventDefault(); scorri(yDi(n), 900); } } });
 
 /* ---------- menu: si arriva sempre su un'immagine ferma ---------- */
 async function vai(i, lontano) {
-  ferma(); clearTimeout(timer); const s = SOSTE[i]; if (!lontano && viaggioIn && Math.abs(i - dove(v)[0]) <= 1 && SOSTE[Math.min(i, dove(v)[0])].poi.t === 'stendi') return scorri(yDi(i), 800);
+  ferma(); trattieni = 0; yPrec = 0; clearTimeout(timer); const s = SOSTE[i]; if (!lontano && viaggioIn && Math.abs(i - dove(v)[0]) <= 1 && SOSTE[Math.min(i, dove(v)[0])].poi.t === 'stendi') return scorri(yDi(i), 800);
   const mia = richiesta; if (immagine(s.img)) prendi(s.img); else await prendi(s.img).p; if (mia !== richiesta) return; /* nel frattempo è stata scelta un'altra voce */ if (viaggioIn) { c3.setTransform(1, 0, 0, 1, 0, 0); c3.drawImage(T, 0, 0); salto = { t: performance.now() }; } scrollTo({ top: yDi(i), behavior: 'instant' }); v = (yDi(i) - base()) / H(); sporco = true;
 }
 document.addEventListener('click', e => {
