@@ -34,6 +34,7 @@ const TEL = { sera: [.53, 1.6], raggi: [.53, 1.6], prima: [.53, 1.6], dopo: [.53
 
 /* i testi della casa sono in index.html, così si leggono anche senza JavaScript; qui solo quante fasi ha ogni sistema */
 const FASI = { bitume: 5, sintetico: 3, terrazze: 4, fondazioni: 3 };
+for (const g in FASI) $$(`.blocco[data-g="${g}"] li`).forEach((e, n) => { e.dataset.passo = `Fase ${n + 1} di ${FASI[g]}`; });
 const PUNTI = [['Coperture piane e capannoni', 'Membrana in bitume', 700, 690, 'su', 'bitume', .56], ['Coperture inclinate o curve', 'Membrana sintetica', 1672, 560, 'dx', 'sintetico', .72], ['Terrazze', 'Malta cementizia', 1950, 822, 'dx', 'terrazze', .82], ['Fondazioni e interrati', 'Membrana bentonitica', 1956, 1120, 'dx', 'fondazioni', .92]];
 
 /* ---------- posizioni lungo lo scorrimento (in altezze di schermo) ---------- */
@@ -58,13 +59,27 @@ function vicini(i) { for (const k of [i, i + 1, i - 1, i + 2, i + 3]) if (SOSTE[
 /* ---------- disegno ---------- */
 const T = $('#tela'), c = T.getContext('2d', { alpha: false }), T2 = document.createElement('canvas'), c2 = T2.getContext('2d'), T3 = document.createElement('canvas'), c3 = T3.getContext('2d');
 let W = 0, A = 0, R = 1, sporco = true;
-function misura() { const r = Math.min(devicePixelRatio || 1, stretto() ? 2 : 1.75), w = $('#palco').clientWidth, h = $('#palco').clientHeight; if (w === W && h === A && r === R) return; W = w; A = h; R = r; for (const t of [T, T2, T3]) { t.width = Math.round(W * R); t.height = Math.round(A * R); } sporco = true; }
+function misura() { const r = Math.min(devicePixelRatio || 1, stretto() ? 2 : 1.75), w = $('#palco').clientWidth, h = $('#palco').clientHeight; if (w === W && h === A && r === R) return; W = w; A = h; R = r; for (const t of [T, T2, T3]) { t.width = Math.round(W * R); t.height = Math.round(A * R); } impagina(); sporco = true; }
+/* sul telefono si misurano i testi e la casa va nello spazio libero: così regge anche con caratteri o zoom grandi */
+const Z = { alto: 0, dove: [0, 0], lato: {} }; let PIEDE = 70;
+function impagina() {
+  const p = $('#palco').style, sotto = e => e.offsetTop + e.offsetHeight; if (!stretto()) { $$('.blocco.lato').forEach(e => e.style.removeProperty('--su')); return; }
+  PIEDE = W < 231 ? 16 : 70; Z.alto = Math.max(...['inizio', 'problema', 'risultato'].map(g => sotto($(`.blocco[data-g="${g}"]`)))); p.setProperty('--testo', Z.alto + 'px');
+  for (const g in FASI) { const e = $(`.blocco[data-g="${g}"]`), giu = A - PIEDE - e.offsetHeight; Z.lato[g[0]] = Math.max(barra() + 64, Math.min(giu, Math.max(W * 1.14, giu * .88))); e.style.setProperty('--su', Z.lato[g[0]] + 'px'); }
+  const l = $$('.punto a'), w = (W - 50) / 2; l.forEach(e => { e.style.cssText = `width:${w}px`; }); const r1 = Math.max(l[0].offsetHeight, l[1].offsetHeight), r2 = Math.max(l[2].offsetHeight, l[3].offsetHeight); Z.righe = [A - 18 - r2 - 10 - r1, A - 18 - r2, r1, r2]; const d = $('.blocco[data-g="dove"]'); d.classList.remove('corto'); if (Z.righe[0] - sotto(d) < 96) d.classList.add('corto'); Z.dove = [sotto(d), Z.righe[0]]; const s = $('.giu'); s.hidden = false; s.hidden = s.offsetWidth + $('.oltre').offsetWidth > W - 50;
+}
+{ const rifai = new ResizeObserver(() => { if (stretto() && W) { W = 0; stato = ''; sporco = true; } }); $$('.blocco').forEach(e => rifai.observe(e)); }
 /* dove cade l'immagine sullo schermo */
 const ZOOM = { b1: 1.05, b2: 1.1, b3: 1.15, b4: 1.2, s1: 1.07, s2: 1.14, t1: 1.08, t2: 1.14, t3: 1.06, f1: 1.12, f2: 1.2 }, FUOCO = { b: [.6, .44], s: [.6, .24], t: [.66, .66], f: [.36, .62] };
 function quadro(n) { const r = telaio(n), z = ZOOM[n]; if (!z) return r; const [x, y] = FUOCO[n[0]]; return { x: r.x - r.w * (z - 1) * x, y: r.y - r.h * (z - 1) * y, w: r.w * z, h: r.h * z }; }
 function telaio(n) {
   const largo = LARGHE.has(n), rap = 16 / 9;
-  if (stretto()) { const t = TEL[n] || TEL[n[0]], w = W * t[1], h = w / rap, z = largo ? A * .56 : 74 + (A * (n[0] === 's' || n[0] === 'f' ? .51 : .47) - 74) / 2 + (n[0] === 'b' ? 0 : 24); let x = W / 2 - w * t[0]; return { x: lim(x, W - w, 0), y: z - h / 2, w, h }; }
+  if (stretto()) {
+    const t = TEL[n] || TEL[n[0]]; let w, h, y;
+    if (largo) { const su = (n === 'raggi' ? Z.dove[0] : Z.alto) + 6, giu = n === 'raggi' ? Z.dove[1] - 8 : A - PIEDE; h = Math.min(W * t[1] / rap, Math.max(W * (n === 'raggi' ? .34 : .44), (giu - su) / .6)); w = h * rap; y = Math.min((su + giu) / 2 - h * .655, giu + h * .03 - h * .95); } /* la casa occupa dal 35% al 95% dell'immagine */
+    else { const fine = Z.lato[n[0]] + 52; h = Math.max(W * t[1] / rap, fine * 1.02); w = h * rap; y = lim((60 + fine - 60) / 2 - h * .5, fine - h, 0); }
+    return { x: w < W ? (W - w) / 2 : lim(W / 2 - w * t[0], W - w, 0), y, w, h };
+  }
   const b = 0, alt = A - b, w = Math.max(W, alt * rap), h = w / rap;
   let y = largo ? A - h + Math.min(h * .045, 40) : b + (alt - h) * (n[0] === 'f' ? .5 : .3) + (n[0] === 's' ? A * .045 : 0); if (largo) y = Math.max(y, Math.min(240, A * .27) - h * .2);
   return { x: (W - w) / 2 + (largo ? 0 : W * SPOSTA[n[0]]), y, w, h };
@@ -72,8 +87,8 @@ function telaio(n) {
 const mescola = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, w: a.w + (b.w - a.w) * f, h: a.h + (b.h - a.h) * f });
 function stampa(k, im, r) { /* disegna e prolunga i bordi alto e basso */
   if (!im) return; const iw = im.naturalWidth, ih = im.naturalHeight; k.setTransform(R, 0, 0, R, 0, 0);
-  if (r.y > 0) k.drawImage(im, 0, 0, iw, 3, r.x, 0, r.w, r.y + 1); const g = r.y + r.h; if (g < A) k.drawImage(im, 0, ih - 3, iw, 3, r.x, g - 1, r.w, A - g + 1);
-  if (r.x > 0) { k.save(); k.translate(r.x + .5, 0); k.scale(-1, 1); k.drawImage(im, 0, r.y, r.w, r.h); k.restore(); }
+  if (r.w < W) { const d = r.x + r.w; k.drawImage(im, 0, 0, iw, 3, 0, 0, W, r.y + 1); k.drawImage(im, 0, 0, 3, ih, 0, r.y, r.x + 1, r.h); k.drawImage(im, iw - 3, 0, 3, ih, d - 1, r.y, W - d + 1, r.h); } else if (r.y > 0) k.drawImage(im, 0, 0, iw, 3, r.x, 0, r.w, r.y + 1); const g = r.y + r.h; if (g < A) k.drawImage(im, 0, ih - 3, iw, 3, r.x, g - 1, r.w, A - g + 1);
+  if (r.x > 0 && r.w >= W) { k.save(); k.translate(r.x + .5, 0); k.scale(-1, 1); k.drawImage(im, 0, r.y, r.w, r.h); k.restore(); }
   k.drawImage(im, r.x, r.y, r.w, r.h);
   if (stretto() && g < A) { const z = k.createLinearGradient(0, g - r.h * .16, 0, g); z.addColorStop(0, 'rgba(5,7,12,0)'); z.addColorStop(1, '#05070c'); k.fillStyle = z; k.fillRect(0, g - r.h * .16, W, r.h * .16 + 1); k.fillStyle = '#05070c'; k.fillRect(0, g, W, A - g); }
 }
@@ -86,8 +101,8 @@ const VIA = document.createElementNS('http://www.w3.org/2000/svg', 'path'); VIA.
 function scena(k, n, linea = 1, r = quadro(n)) {
   const im = immagine(n); if (n !== 'raggi') { if (im) stampa(k, im, r); else { k.setTransform(R, 0, 0, R, 0, 0); k.fillStyle = '#05070c'; k.fillRect(0, 0, W, A); } return !!im; }
   k.setTransform(R, 0, 0, R, 0, 0); const g = k.createRadialGradient(W * .52, r.y + r.h * .62, 0, W * .52, r.y + r.h * .62, r.w * .6); g.addColorStop(0, '#0b1630'); g.addColorStop(.75, '#05070c'); k.fillStyle = g; k.fillRect(0, 0, W, A);
-  if (im) { k.globalCompositeOperation = 'lighter'; k.drawImage(im, r.x, r.y, r.w, r.h); k.globalCompositeOperation = 'source-over'; }
-  if (linea > .002) { const s = r.w / 2400, p = VIA.getPointAtLength(LUNGA * linea); k.save(); k.translate(r.x, r.y); k.scale(s, s); k.lineJoin = k.lineCap = 'round'; k.setLineDash([LUNGA * linea, LUNGA]); k.strokeStyle = 'rgba(44,98,255,.28)'; k.lineWidth = 26; k.stroke(LINEA); k.strokeStyle = '#3d74ff'; k.lineWidth = 9; k.stroke(LINEA); k.setLineDash([]);
+  if (im) { if (W < 231) k.globalAlpha *= .3; k.globalCompositeOperation = 'lighter'; k.drawImage(im, r.x, r.y, r.w, r.h); k.globalCompositeOperation = 'source-over'; if (W < 231) k.globalAlpha /= .3; }
+  if (linea > .002 && W > 230) { const s = r.w / 2400, p = VIA.getPointAtLength(LUNGA * linea); k.save(); k.translate(r.x, r.y); k.scale(s, s); k.lineJoin = k.lineCap = 'round'; k.setLineDash([LUNGA * linea, LUNGA]); k.strokeStyle = 'rgba(44,98,255,.28)'; k.lineWidth = 26; k.stroke(LINEA); k.strokeStyle = '#3d74ff'; k.lineWidth = 9; k.stroke(LINEA); k.setLineDash([]);
     if (linea < .995) { const d = k.createRadialGradient(p.x - 5, p.y - 6, 1, p.x, p.y, 20); d.addColorStop(0, '#fff'); d.addColorStop(.5, '#bcd3ff'); d.addColorStop(1, '#3b73ff'); k.fillStyle = 'rgba(127,166,255,.3)'; k.beginPath(); k.arc(p.x, p.y, 38, 0, 7); k.fill(); k.fillStyle = d; k.beginPath(); k.arc(p.x, p.y, 19, 0, 7); k.fill(); } k.restore(); }
   return !!im;
 }
@@ -95,7 +110,7 @@ function lama(x) { c.setTransform(R, 0, 0, R, 0, 0); let g = c.createLinearGradi
 function disegna(i, f) {
   const a = SOSTE[i], b = SOSTE[i + 1];
   if (!f || !b) { scena(c, a.img, 1); blu(a.img, dolce(filo)); if (a.g === 'risultato') confronta(); return; }
-  if (a.poi.t === 'lama') { const primo = i === 0, s = primo ? tra(0, .42, f) : dolce(f); scena(c, a.img, 1); c.save(); c.setTransform(R, 0, 0, R, 0, 0); c.beginPath(); c.rect(0, 0, W * s, A); c.clip(); scena(c, b.img, primo ? tra(.42, 1, f) : 1); c.restore(); if (s > .001 && s < .999) lama(W * s); return; }
+  if (a.poi.t === 'lama') { const primo = i === 0, s = primo ? tra(0, .42, f) : dolce(f), r = mescola(quadro(a.img), quadro(b.img), dolce(f)); scena(c, a.img, 1, r); c.save(); c.setTransform(R, 0, 0, R, 0, 0); c.beginPath(); c.rect(0, 0, W * s, A); c.clip(); scena(c, b.img, primo ? tra(.42, 1, f) : 1, r); c.restore(); if (s > .001 && s < .999) lama(W * s); return; }
   if (a.poi.t === 'stendi') { const r = mescola(quadro(a.img), quadro(b.img), dolce(f)); scena(c, a.img, 1, r); if (!immagine(b.img)) return; const d = a.poi.d, X = r.x + r.w * d[0], Y = r.y + r.h * d[1], X2 = r.x + r.w * d[2], Y2 = r.y + r.h * d[3]; c2.globalCompositeOperation = 'source-over'; scena(c2, b.img, 1, r); c2.setTransform(R, 0, 0, R, 0, 0); const g = c2.createLinearGradient(X, Y, X2, Y2), s = dolce(f) * 1.06; g.addColorStop(0, `rgba(0,0,0,${s > 0 ? 1 : 0})`); if (s < 1) { g.addColorStop(lim(s - .05), '#000'); g.addColorStop(lim(s), 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)'); } c2.globalCompositeOperation = 'destination-in'; c2.fillStyle = s >= 1 ? '#000' : g; c2.fillRect(0, 0, W, A); c2.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(T2, 0, 0); return; }
   const film = FILM[a.poi.v], im = film && (film[Math.round(f * (NF - 1))]), r = mescola(quadro(a.img), quadro(b.img), dolce(f)); /* video */
   const sfuma = (n, o) => { if (o <= 0) return; c.globalAlpha = o; scena(c, n); c.globalAlpha = 1; };
@@ -120,10 +135,10 @@ function giro() {
 function scrivi(i, f) {
   const a = SOSTE[i], b = SOSTE[i + 1], video = f && a.poi.t !== 'stendi'; let g = a.g, k = i;
   if (f) { if (a.poi.t === 'lama') g = i === 0 ? (f < .1 ? 'inizio' : f > .4 ? 'dove' : '') : (f < .2 ? 'dove' : f > .7 ? 'problema' : ''); else if (a.poi.t === 'video') g = f < .07 ? a.g : f > .93 ? b.g : ''; if (f > .5) k = i + 1; }
-  const lato = !!FASI[g], chiave = g + k; const pt = i === 0 ? f : i === 1 ? (f < .06 ? 1 : 0) : 0, r = quadro('raggi');
-  $$('.punto').forEach((e, n) => { const P = PUNTI[n]; e.classList.toggle('on', pt > P[6] || pt === 1); e.style.left = r.x + P[2] / 2400 * r.w + 'px'; e.style.top = r.y + P[3] / 1350 * r.h + 'px'; const l = e.lastElementChild; if (stretto()) { const w = (W - 50) / 2; l.style.cssText = `width:${w}px;left:${20 + (n % 2) * (w + 10) - parseFloat(e.style.left)}px;top:${Math.min(A - 206, r.y + r.h + 4) + (n > 1 ? 98 : 0) - parseFloat(e.style.top)}px`; } else { l.style.cssText = ''; if (P[4] === 'dx') { const e2 = parseFloat(e.style.left) + 22 + l.offsetWidth - (W - 36); if (e2 > 0) l.style.left = 22 - e2 + 'px'; if (n === 3) l.style.top = '-64px'; } } });
-  $('#confronto').classList.toggle('on', a.g === 'risultato' && !f); $('#confronto').style.setProperty('--x', taglio + '%'); if (stretto()) { $('#confronto').style.setProperty('--su', r.y + r.h * .2 + 'px'); $('#confronto').style.setProperty('--giu', A - r.y - r.h + 'px'); }
-  if (chiave === stato) return; stato = chiave;
+  const lato = !!FASI[g], chiave = g + k; const pt = i === 0 ? f : i === 1 ? (f < .06 ? 1 : 0) : 0, r = f && i < 2 ? mescola(quadro(a.img), quadro(b.img), dolce(f)) : quadro('raggi');
+  $$('.punto').forEach((e, n) => { const P = PUNTI[n]; e.classList.toggle('on', pt > P[6] || pt === 1); e.style.left = r.x + P[2] / 2400 * r.w + 'px'; e.style.top = r.y + P[3] / 1350 * r.h + 'px'; const l = e.lastElementChild; if (stretto()) { const w = (W - 50) / 2, q = n > 1 ? 1 : 0; l.style.cssText = `width:${w}px;height:${Z.righe[2 + q]}px;left:${20 + (n % 2) * (w + 10) - parseFloat(e.style.left)}px;top:${Z.righe[q] - parseFloat(e.style.top)}px`; } else { l.style.cssText = ''; if (P[4] === 'dx') { const e2 = parseFloat(e.style.left) + 22 + l.offsetWidth - (W - 36); if (e2 > 0) l.style.left = 22 - e2 + 'px'; if (n === 3) l.style.top = '-64px'; } } });
+  $('#confronto').classList.toggle('on', a.g === 'risultato' && !f); $('#confronto').style.setProperty('--x', taglio + '%'); if (stretto()) { const d = quadro('dopo'); $('#confronto').style.setProperty('--su', Math.max(Z.alto + 10, d.y + d.h * .2) + 'px'); $('#confronto').style.setProperty('--giu', Math.max(PIEDE, A - d.y - d.h) + 'px'); }
+  if (chiave === stato) return; stato = chiave; if (lato && stretto()) PALCO.style.setProperty('--lato-su', Z.lato[g[0]] + 'px');
   $$('.blocco').forEach(e => { e.classList.toggle('on', e.dataset.g === g); }); $('.giu').classList.toggle('on', g === 'inizio'); PALCO.dataset.g = lato ? 'lato' : g; const o = $('.ombra'); o.classList.toggle('sx', lato); o.classList.toggle('su', !!g && !lato && g !== 'dove');
   if (lato) { const n = k - prima(g), bl = $(`.blocco[data-g="${g}"]`); bl.classList.toggle('fine', n === FASI[g] - 1); $$(`.blocco[data-g="${g}"] li`).forEach((e, j) => { e.classList.toggle('on', j === n); e.classList.toggle('fatto', j < n); e.firstElementChild.setAttribute('aria-current', j === n ? 'step' : 'false'); }); }
   vicini(i);
@@ -201,11 +216,6 @@ cornice.append(...capitoli.map((a, i) => { const f = a.querySelector('figure').c
 /* ogni foto si ritira dal basso mentre sale il capitolo seguente */
 function storiaFoto() { const h = innerHeight; capitoli.forEach((a, i) => { const n = capitoli[i + 1]; if (n) cornice.children[i].style.setProperty('--via-foto', (lim((h * .82 - n.getBoundingClientRect().top) / (h * .68)) * 100).toFixed(2) + '%'); }); }
 prog.addEventListener('scroll', () => requestAnimationFrame(storiaFoto), { passive: true }); addEventListener('resize', storiaFoto); prog.append($('footer').cloneNode(true)); storiaFoto();
-
-/* ---------- loghi dei clienti: l'elenco sta in clienti/elenco.js ---------- */
-/* senza loghi veri la fascia mostra segnaposto solo in locale; sul sito pubblicato resta nascosta */
-{ const veri = (window.CLIENTI || []).filter(x => x.logo), locale = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname), n = veri.length ? veri.map(x => `<li><img src="${x.logo}" alt="${x.nome}" loading="lazy"></li>`) : locale ? [...Array(8)].map(() => '<li class="vuoto">Logo cliente</li>') : [];
-  if (n.length) { const giri = Math.max(1, Math.ceil(8 / n.length)), meta = Array(giri).fill(n.join('')).join(''); $('#fila').innerHTML = meta + meta.replace(/<li/g, '<li aria-hidden="true"'); $('#fila').style.setProperty('--n', giri * n.length); $('#loghi').hidden = false; } }
 
 /* ---------- modulo ---------- */
 /* INVIO DIRETTO: quando c'è l'hosting, qui va l'indirizzo che riceve il modulo (POST in JSON, oppure in multipart con i file nel campo «foto» quando ci sono immagini). Finché è vuoto si apre l'app di posta. Quando lo riempi, aggiorna in privacy.html i paragrafi «Come funziona il modulo» e «A chi li comunichiamo». */
