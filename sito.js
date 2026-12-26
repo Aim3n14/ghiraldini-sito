@@ -47,19 +47,19 @@ function dove(p) { for (let i = 0; i < SOSTE.length; i++) { if (p <= SOSTE[i].b)
 /* ---------- immagini ---------- */
 const FOTO = {}, FILM = {};
 const carica = src => new Promise(ok => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = () => ok(null); im.src = src; });
-const q = matchMedia('(min-width:1500px) and (min-height:501px),(min-width:761px) and (min-height:501px) and (min-resolution:1.3dppx)').matches ? '' : 'm/'; /* uguale ai preload di index.html */
+const q = matchMedia('(min-width:1500px) and (min-height:501px),(min-width:761px) and (min-height:501px) and (min-resolution:1.3dppx)').matches ? '' : stretto() && !(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''))) ? 't/' : 'm/'; /* uguale ai preload di index.html; t/ = telefono ad alta definizione, m/ = leggere */
 const NF = q ? 36 : 72, ANTE = {}; /* ANTE: anteprime leggere di tutta la casa, sempre pronte */
 const immagine = n => (FOTO[n] && FOTO[n].im) || ANTE[n];
 const prendi = n => FOTO[n] || (FOTO[n] = { p: carica(`img/${q}${n}.webp`).then(im => { if (im && FOTO[n]) FOTO[n].im = im; else delete FOTO[n]; sporco = true; return im; }) });
 async function prendiFilm(v) { if (FILM[v]) return; const f = FILM[v] = []; const lav = async k => { for (let i = k; i < NF && FILM[v] === f; i += 8) f[i] = await carica(`img/${q}${v}/${String(i).padStart(2, '0')}.webp`); }; await Promise.all([...Array(8).keys()].map(lav)); sporco = true; }
 async function caricaTutto() { await prendi('sera').p; await Promise.all(SOSTE.slice(1).map(s => carica(`img/a/${s.img}.webp`).then(im => { ANTE[s.img] = im; sporco = true; }))); vicini(0); }
 /* si carica solo ciò che sta per servire; i video lontani si liberano */
-function vicini(i) { for (const k of [i, i + 1, i - 1, i + 2, i + 3]) if (SOSTE[k]) prendi(SOSTE[k].img); SOSTE.forEach((s, k) => { if (!s.poi || !s.poi.v) return; if (scrollY > 0 && k >= i - 1 && k <= i + 2) prendiFilm(s.poi.v); else if (Math.abs(k - i) > 5) delete FILM[s.poi.v]; }); }
+function vicini(i) { for (const k of [i, i + 1, i - 1, i + 2, i + 3]) if (SOSTE[k]) prendi(SOSTE[k].img); SOSTE.forEach((s, k) => { if (!s.poi || !s.poi.v) return; if (scrollY > 0 && k >= i - 1 && k <= i + 2) prendiFilm(s.poi.v); else if (Math.abs(k - i) > (stretto() ? 3 : 5)) delete FILM[s.poi.v]; }); if (stretto()) SOSTE.forEach((s, k) => { if (Math.abs(k - i) > 4 && s.img !== 'sera' && s.img !== 'prima' && FOTO[s.img] && FOTO[s.img].im) delete FOTO[s.img]; }); /* sul telefono si tiene in memoria solo ciò che è vicino */ }
 
 /* ---------- disegno ---------- */
 const T = $('#tela'), c = T.getContext('2d', { alpha: false }), T2 = document.createElement('canvas'), c2 = T2.getContext('2d'), T3 = document.createElement('canvas'), c3 = T3.getContext('2d');
 let W = 0, A = 0, R = 1, sporco = true;
-function misura() { const r = Math.min(devicePixelRatio || 1, stretto() ? 2 : 1.75), w = $('#palco').clientWidth, h = $('#palco').clientHeight; if (w === W && h === A && r === R) return; W = w; A = h; R = r; for (const t of [T, T2, T3]) { t.width = Math.round(W * R); t.height = Math.round(A * R); } impagina(); sporco = true; }
+function misura() { const w = $('#palco').clientWidth, h = $('#palco').clientHeight, r = stretto() ? Math.min(devicePixelRatio || 1, 3, Math.sqrt(3.4e6 / (w * h || 1))) : Math.min(devicePixelRatio || 1, 1.75); if (w === W && h === A && r === R) return; W = w; A = h; R = r; for (const t of [T, T2, T3]) { t.width = Math.round(W * R); t.height = Math.round(A * R); } impagina(); sporco = true; }
 /* sul telefono si misurano i testi e la casa va nello spazio libero: così regge anche con caratteri o zoom grandi */
 const Z = { alto: 0, dove: [0, 0], lato: {} }; let PIEDE = 70;
 function impagina() {
