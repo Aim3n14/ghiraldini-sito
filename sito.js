@@ -63,11 +63,12 @@ function misura() { const w = $('#palco').clientWidth, h = $('#palco').clientHei
 /* sul telefono si misurano i testi e la casa va nello spazio libero: così regge anche con caratteri o zoom grandi */
 const Z = { alto: 0, dove: [0, 0], lato: {} }; let PIEDE = 70;
 function impagina() {
-  const p = $('#palco').style, sotto = e => e.offsetTop + e.offsetHeight; if (!stretto()) { $$('.blocco.lato').forEach(e => e.style.removeProperty('--su')); return; }
+  const p = $('#palco').style, sotto = e => e.offsetTop + e.offsetHeight; if (!stretto()) { $$('.blocco.lato').forEach(e => e.style.removeProperty('--su')); Z.alto = Math.max(...['inizio', 'problema', 'risultato'].map(g => sotto($(`.blocco[data-g="${g}"]`)))); return; }
   PIEDE = W < 231 ? 16 : 70; Z.alto = Math.max(...['inizio', 'problema', 'risultato'].map(g => sotto($(`.blocco[data-g="${g}"]`)))); p.setProperty('--testo', Z.alto + 'px');
   for (const g in FASI) { const e = $(`.blocco[data-g="${g}"]`), giu = A - PIEDE - e.offsetHeight; Z.lato[g[0]] = Math.max(barra() + 64, Math.min(giu, Math.max(W * 1.14, giu * .88))); e.style.setProperty('--su', Z.lato[g[0]] + 'px'); }
   const l = $$('.punto a'), w = (W - 50) / 2; l.forEach(e => { e.style.cssText = `width:${w}px`; }); const r1 = Math.max(l[0].offsetHeight, l[1].offsetHeight), r2 = Math.max(l[2].offsetHeight, l[3].offsetHeight); Z.righe = [A - 18 - r2 - 10 - r1, A - 18 - r2, r1, r2]; const d = $('.blocco[data-g="dove"]'); d.classList.remove('corto'); if (Z.righe[0] - sotto(d) < 96) d.classList.add('corto'); Z.dove = [sotto(d), Z.righe[0]]; const s = $('.giu'); s.hidden = false; s.hidden = s.offsetWidth + $('.oltre').offsetWidth > W - 50;
 }
+if (document.fonts) document.fonts.ready.then(() => { if (!stretto()) { W = 0; sporco = true; } });
 { const rifai = new ResizeObserver(() => { if (stretto() && W) { W = 0; stato = ''; sporco = true; } }); $$('.blocco').forEach(e => rifai.observe(e)); }
 /* dove cade l'immagine sullo schermo */
 const ZOOM = { b1: 1.05, b2: 1.1, b3: 1.15, b4: 1.2, s1: 1.07, s2: 1.14, t1: 1.08, t2: 1.14, t3: 1.06, f1: 1.12, f2: 1.2 }, FUOCO = { b: [.6, .44], s: [.6, .24], t: [.66, .66], f: [.36, .62] };
@@ -80,16 +81,24 @@ function telaio(n) {
     else { const fine = Z.lato[n[0]] + 52; h = Math.max(W * t[1] / rap, fine * 1.02); w = h * rap; y = lim((60 + fine - 60) / 2 - h * .5, fine - h, 0); }
     return { x: w < W ? (W - w) / 2 : lim(W / 2 - w * t[0], W - w, 0), y, w, h };
   }
-  const b = 0, alt = A - b, w = Math.max(W, alt * rap), h = w / rap;
-  let y = largo ? A - h + Math.min(h * .045, 40) : b + (alt - h) * (n[0] === 'f' ? .5 : .3) + (n[0] === 's' ? A * .045 : 0); if (largo) y = Math.max(y, Math.min(240, A * .27) - h * .2);
+  const b = 0, alt = A - b; let w = Math.max(W, alt * rap), h = w / rap;
+  if (largo) { const m = Math.max(A * .75, (A * .985 - Z.alto - 10) / .595); if (h > m) { h = m; w = h * rap; } } /* monitor larghi e bassi: la casa (dal 32% al 91,5% dell'immagine) resta intera sotto il titolo */
+  let y = largo ? A - h + Math.min(h * .045, 40) : b + (alt - h) * (n[0] === 'f' ? .5 : .3) + (n[0] === 's' ? A * .045 : 0); if (largo) y = Math.min(Math.max(y, Math.min(240, A * .27) - h * .2), A * .985 - h * .915);
   return { x: (W - w) / 2 + (largo ? 0 : W * SPOSTA[n[0]]), y, w, h };
 }
 const mescola = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, w: a.w + (b.w - a.w) * f, h: a.h + (b.h - a.h) * f });
+const BORDI = new WeakMap(); /* monitor larghi: cielo e acqua continuano ai lati, sfumati e senza righe */
+function bordi(im) {
+  let b = BORDI.get(im); if (b) return b; const iw = im.naturalWidth, ih = im.naturalHeight, L = Math.round(iw * .04);
+  b = [0, iw - L].map((sx, dx) => { const p = document.createElement('canvas'), kp = p.getContext('2d'); p.width = 1; p.height = 40; kp.imageSmoothingQuality = 'high'; kp.drawImage(im, sx, 0, L, ih, 0, 0, 1, 40); const f = document.createElement('canvas'), kf = f.getContext('2d'); f.width = 64; f.height = 400; kf.imageSmoothingQuality = 'high'; kf.drawImage(p, 0, 0, 1, 40, 0, 0, 64, 400); const g = kf.createLinearGradient(dx ? 64 : 0, 0, dx ? 0 : 64, 0); g.addColorStop(0, '#000'); g.addColorStop(.5, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); const pieno = document.createElement('canvas'); pieno.width = 4; pieno.height = 400; pieno.getContext('2d').drawImage(f, 0, 0, 4, 400, 0, 0, 4, 400); kf.globalCompositeOperation = 'destination-in'; kf.fillStyle = g; kf.fillRect(0, 0, 64, 400); return [pieno, f]; });
+  BORDI.set(im, b); return b;
+}
 function stampa(k, im, r) { /* disegna e prolunga i bordi alto e basso */
   if (!im) return; const iw = im.naturalWidth, ih = im.naturalHeight; k.setTransform(R, 0, 0, R, 0, 0);
   if (r.w < W) { const d = r.x + r.w; k.drawImage(im, 0, 0, iw, 3, 0, 0, W, r.y + 1); k.drawImage(im, 0, 0, 3, ih, 0, r.y, r.x + 1, r.h); k.drawImage(im, iw - 3, 0, 3, ih, d - 1, r.y, W - d + 1, r.h); } else if (r.y > 0) k.drawImage(im, 0, 0, iw, 3, r.x, 0, r.w, r.y + 1); const g = r.y + r.h; if (g < A) k.drawImage(im, 0, ih - 3, iw, 3, r.x, g - 1, r.w, A - g + 1);
   if (r.x > 0 && r.w >= W) { k.save(); k.translate(r.x + .5, 0); k.scale(-1, 1); k.drawImage(im, 0, r.y, r.w, r.h); k.restore(); }
   k.drawImage(im, r.x, r.y, r.w, r.h);
+  if (r.w < W - 1 && !stretto()) { const [s, d] = bordi(im), f = r.w * .05, x = r.x + r.w; k.drawImage(s[0], 0, r.y, r.x + 1, r.h); k.drawImage(s[1], r.x, r.y, f, r.h); k.drawImage(d[0], x - 1, r.y, W - x + 1, r.h); k.drawImage(d[1], x - f, r.y, f, r.h); }
   if (stretto() && g < A) { const z = k.createLinearGradient(0, g - r.h * .16, 0, g); z.addColorStop(0, 'rgba(5,7,12,0)'); z.addColorStop(1, '#05070c'); k.fillStyle = z; k.fillRect(0, g - r.h * .16, W, r.h * .16 + 1); k.fillStyle = '#05070c'; k.fillRect(0, g, W, A - g); }
 }
 /* linea blu: dove si ferma l'acqua, in frazioni dell'immagine */
