@@ -157,8 +157,19 @@ function passo(d) {
   if (n < 0) return; const t = (SOSTE[Math.min(n, n - d)] || {}).poi, ms = n > U || !t ? 650 : t.t === 'video' ? 1150 : n + (d < 0) === 1 ? 1100 : 760;
   clearTimeout(timer); scorri(n > U ? base() + VG.offsetHeight : yDi(n), ms); meta = Math.min(n, U + 1); metaDa = ora;
 }
-$('#palco').addEventListener('touchstart', e => { gesto = e.touches.length > 1 || ingrandita() ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
-$('#palco').addEventListener('touchmove', e => { if (!gesto) return; if (e.touches.length > 1) { gesto = null; return; } const x = e.touches[0].clientX - gesto.x, y = e.touches[0].clientY - gesto.y; if (Math.abs(y) < 16 || Math.abs(y) < Math.abs(x) * 1.2) return; gesto = null; passo(y < 0 ? 1 : -1); }, { passive: true });
+/* prima e dopo: la freccia segue il dito, da qualunque punto si trascini in orizzontale; partendo dalla freccia basta sfiorarla */
+const sulRisultato = () => !anima && !salto && SOSTE[dove(v)[0]].g === 'risultato' && v <= TOT, sposta = x => { mosso = true; taglioVero = lim(x / W * 100, 5, 95); cur.value = taglioVero; sporco = true; quieto = false; };
+$('#palco').addEventListener('touchstart', e => {
+  if (e.touches.length > 1 || ingrandita()) { gesto = null; return; } const t = e.touches[0]; gesto = { x: t.clientX, y: t.clientY, modo: '' };
+  if (sulRisultato() && !e.target.closest('a,button')) { gesto.puo = true; const l = $('#confronto i').getBoundingClientRect(), cy = l.top + l.height * .48 + 24; gesto.presa = Math.abs(t.clientX - l.left) < 40 && Math.abs(t.clientY - cy) < 44; gesto.scarto = gesto.presa ? l.left + 1 - t.clientX : 0; }
+}, { passive: true });
+$('#palco').addEventListener('touchmove', e => {
+  if (!gesto) return; if (e.touches.length > 1) { gesto = null; return; } const t = e.touches[0], x = t.clientX - gesto.x, y = t.clientY - gesto.y, ax = Math.abs(x), ay = Math.abs(y);
+  if (gesto.modo === 'cursore') return sposta(t.clientX + gesto.scarto);
+  if (gesto.puo && ax > (gesto.presa ? 3 : 10) && ax > ay * (gesto.presa ? .6 : 1)) { gesto.modo = 'cursore'; return sposta(t.clientX + gesto.scarto); }
+  if (ay < (gesto.presa ? 30 : 16) || ay < ax * 1.2) return; gesto = null; passo(y < 0 ? 1 : -1);
+}, { passive: true });
+$('#palco').addEventListener('touchend', () => { gesto = null; }, { passive: true });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => document.documentElement.classList.toggle('ingrandita', ingrandita()));
 /* risalendo dalle altre sezioni lo slancio si ferma all'ultima fermata, invece di attraversare la casa */
 function frena() { const u = yDi(SOSTE.length - 1), ora = performance.now(); if (anima || scrollY >= u) return; if (yPrec > u && matchMedia('(pointer:coarse)').matches && !salto && !ingrandita()) { trattieni = ora + 380; const r = document.documentElement.style; r.overflow = 'hidden'; setTimeout(() => { if (!sopra()) r.overflow = ''; }, 90); } if (ora < trattieni) scrollTo({ top: u, behavior: 'instant' }); }
