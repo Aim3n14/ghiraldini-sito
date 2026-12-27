@@ -1,0 +1,122 @@
+{
+  "inizio": {
+    "titolo": "Dalle fondamenta al tetto",
+    "testo": "Impermeabilizziamo edifici nuovi e da ristrutturare per imprese edili, progettisti e privati, nelle province di Mantova, Brescia e Verona.",
+    "nota": "Sopralluogo e preventivo gratuiti"
+  },
+  "dove": {
+    "titolo": "Dove interveniamo",
+    "testo": "Ogni parte dell’edificio richiede un sistema specifico. In blu la linea dell’impermeabilizzazione."
+  },
+  "problema": {
+    "titolo": "Quando la protezione manca",
+    "testo": "Le infiltrazioni possono compromettere le strutture, l’isolamento e le finiture dell’edificio."
+  },
+  "risultato": {
+    "titolo": "Un edificio protetto",
+    "testo": "Trascina il cursore per confrontare l’edificio prima e dopo l’intervento."
+  },
+  "bitume": {
+    "titolo": "Coperture in bitume",
+    "testo": "Un sistema a più strati per capannoni e coperture piane, nuove o da rifare.",
+    "fasi": [
+      {
+        "nome": "Solaio",
+        "testo": "Puliamo e prepariamo la struttura, perché gli strati successivi aderiscano correttamente."
+      },
+      {
+        "nome": "Barriera al vapore",
+        "testo": "Limita il passaggio del vapore dagli ambienti interni verso l’isolante."
+      },
+      {
+        "nome": "Isolante",
+        "testo": "Pannelli accostati e fissati meccanicamente, che limitano le dispersioni e attenuano i rumori."
+      },
+      {
+        "nome": "Prima membrana",
+        "testo": "Saldiamo a caldo i teli di bitume lungo le sovrapposizioni."
+      },
+      {
+        "nome": "Membrana a vista",
+        "testo": "Strato di finitura con scaglie minerali e giunti sfalsati, esposto agli agenti atmosferici."
+      }
+    ],
+    "vantaggio": "Se ben posata, può superare i 20 anni.",
+    "uso": "Per capannoni, coperture piane o poco inclinate e mansarde.",
+    "etichetta": "Coperture piane e capannoni",
+    "materiale": "Membrana in bitume"
+  },
+  "sintetico": {
+    "titolo": "Coperture sintetiche",
+    "testo": "Un manto elastico e continuo, adatto anche a forme curve, che segue i movimenti della struttura.",
+    "fasi": [
+      {
+        "nome": "Fondo",
+        "testo": "Rimuoviamo ciò che può danneggiare il manto e regolarizziamo il piano di posa."
+      },
+      {
+        "nome": "Teli",
+        "testo": "Stendiamo i teli affiancati e uniamo i giunti, fino a ottenere una superficie continua."
+      },
+      {
+        "nome": "Bordi",
+        "testo": "Il manto risale lungo i parapetti e si raccorda agli scarichi, i punti più delicati."
+      }
+    ],
+    "vantaggio": "Può superare i 25 anni, con poca manutenzione.",
+    "uso": "Per coperture piane, inclinate o curve.",
+    "etichetta": "Coperture inclinate o curve",
+    "materiale": "Membrana sintetica"
+  },
+  "terrazze": {
+    "titolo": "Terrazze",
+    "testo": "Una malta cementizia elastica sotto la pavimentazione protegge i locali sottostanti.",
+    "fasi": [
+      {
+        "nome": "Superficie",
+        "testo": "Puliamo il supporto, ripariamo le fessure e correggiamo gli eventuali difetti di pendenza."
+      },
+      {
+        "nome": "Prima mano e rete",
+        "testo": "Stendiamo la malta e la rinforziamo con una rete in fibra di vetro nei punti più sollecitati."
+      },
+      {
+        "nome": "Seconda mano",
+        "testo": "Copre la rete e crea uno strato continuo, che asseconda i piccoli movimenti senza fessurarsi."
+      },
+      {
+        "nome": "Pavimentazione",
+        "testo": "Rispettati i tempi di maturazione della malta, la terrazza è pronta per la posa del pavimento."
+      }
+    ],
+    "vantaggio": "Protegge i locali sottostanti.",
+    "uso": "Per terrazze nuove e vecchie coperture da rifare.",
+    "etichetta": "Terrazze",
+    "materiale": "Malta cementizia"
+  },
+  "fondazioni": {
+    "titolo": "Fondazioni e interrati",
+    "testo": "Una membrana bentonitica protegge le strutture interrate dall’acqua.",
+    "fasi": [
+      {
+        "nome": "Preparazione",
+        "testo": "Prepariamo il piano di posa e il calcestruzzo."
+      },
+      {
+        "nome": "Membrana",
+        "testo": "La posiamo a contatto con le strutture interrate. Contiene bentonite, un’argilla naturale."
+      },
+      {
+        "nome": "Sigillatura",
+        "testo": "A contatto con l’acqua la bentonite si espande e forma una barriera impermeabile."
+      }
+    ],
+    "vantaggio": "Protegge i locali interrati dalle infiltrazioni.",
+    "uso": "Per fondazioni, garage, cantine e muri controterra.",
+    "etichetta": "Fondazioni e interrati",
+    "materiale": "Membrana bentonitica",
+    "marchio_testo": "Abilitati all’utilizzo di materiali e tecniche di posa",
+    "marchio_nome": "Volteco",
+    "marchio_logo": "partner/volteco.png"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "titolo": "Come lavoriamo",
+  "passi": [
+    {
+      "nome": "Sopralluogo",
+      "testo": "Valutiamo l’edificio o il progetto insieme al committente, all’impresa o al progettista. È gratuito e senza impegno.",
+      "foto": "foto/sopralluogo.webp",
+      "orizzontale": 22,
+      "verticale": 50
+    },
+    {
+      "nome": "Analisi",
+      "testo": "Esaminiamo struttura, pendenze e scarichi e valutiamo ponti termici e infiltrazioni.",
+      "foto": "foto/causa.webp",
+      "orizzontale": 40,
+      "verticale": 50
+    },
+    {
+      "nome": "Proposta",
+      "testo": "Indichiamo il sistema più adatto e presentiamo il preventivo.",
+      "foto": "foto/campioni.webp",
+      "orizzontale": 45,
+      "verticale": 50
+    },
+    {
+      "nome": "Posa e finitura",
+      "testo": "Eseguiamo ogni fase con personale specializzato, nel rispetto dei tempi concordati con l’impresa e la direzione lavori.",
+      "foto": "foto/posa.webp",
+      "orizzontale": 62,
+      "verticale": 50
+    }
+  ]
+}

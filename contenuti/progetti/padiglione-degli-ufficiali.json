@@ -1,0 +1,107 @@
+{
+  "titolo": "Padiglione degli Ufficiali",
+  "luogo": "Peschiera del Garda",
+  "anno": "2023",
+  "posizione": 1,
+  "visibile": true,
+  "presentazione": "Il restauro di un edificio asburgico dell’Ottocento affacciato sull’acqua, a Peschiera del Garda.",
+  "foto": [
+    {
+      "foto": "foto/pad-2023.webp",
+      "descrizione": "Il Padiglione degli Ufficiali lungo il Canale di Mezzo",
+      "orizzontale": 50,
+      "verticale": 60,
+      "didascalia": "2023, dopo il restauro"
+    },
+    {
+      "foto": "foto/pad-canale.webp",
+      "descrizione": "La facciata sul Canale di Mezzo",
+      "orizzontale": 50,
+      "verticale": 50,
+      "didascalia": "2026, la facciata sul canale"
+    },
+    {
+      "foto": "foto/pad-2013.webp",
+      "descrizione": "La facciata sul parco prima del restauro",
+      "orizzontale": 30,
+      "verticale": 50,
+      "didascalia": "2013, prima del restauro"
+    }
+  ],
+  "intro_titolo": "Un edificio storico nel centro di Peschiera",
+  "intro_testo": "Il Padiglione si trova tra il Canale di Mezzo e il Parco Catullo. Dopo il restauro ospita negozi e ristoranti al piano terra, suite e appartamenti ai piani superiori.",
+  "capitoli": [
+    {
+      "titolo": "La storia",
+      "testo": "Il Genio militare austriaco costruì il Padiglione per gli ufficiali della fortezza, che vi abitavano con le famiglie e i domestici. Peschiera era una delle quattro città del Quadrilatero, il sistema difensivo del Lombardo-Veneto.\n\nIn seguito è stato adibito a caserma dei Carabinieri, a scuola e ad alloggi popolari.",
+      "dati": [
+        {
+          "voce": "1856",
+          "valore": "completamento dell’edificio"
+        },
+        {
+          "voce": "29",
+          "valore": "appartamenti per gli ufficiali"
+        },
+        {
+          "voce": "180 m",
+          "valore": "lunghezza della facciata"
+        }
+      ],
+      "foto": "foto/pad-fortezza.webp",
+      "descrizione": "Le mura della fortezza di Peschiera",
+      "didascalia": "Le mura della fortezza di Peschiera"
+    },
+    {
+      "titolo": "Il restauro",
+      "testo": "Il gruppo Ristoclassique ha acquistato l’edificio nel 2018 e ne ha avviato il recupero in accordo con la Soprintendenza.\n\nDurante i lavori sono state eliminate le aggiunte successive e sono stati realizzati intonaci a calce. Gli infissi sono stati ricostruiti sui disegni originali, conservati negli archivi di Vienna.",
+      "dati": [
+        {
+          "voce": "2021",
+          "valore": "inizio dei lavori"
+        },
+        {
+          "voce": "2023",
+          "valore": "riapertura al pubblico"
+        },
+        {
+          "voce": "Unesco",
+          "valore": "la fortezza è patrimonio dell’umanità dal 2017"
+        }
+      ],
+      "foto": "foto/pad-prima.webp",
+      "descrizione": "La facciata prima del restauro, nel 2013",
+      "didascalia": "La facciata prima del restauro, nel 2013"
+    },
+    {
+      "titolo": "Il progetto e le imprese",
+      "testo": "",
+      "dati": [
+        {
+          "voce": "Impresa edile",
+          "valore": "Cressoni Costruzioni"
+        },
+        {
+          "voce": "Restauro",
+          "valore": "Lithos, per gli elementi architettonici esterni"
+        },
+        {
+          "voce": "Progetto",
+          "valore": "Alfredo Pasquetto, architetto"
+        }
+      ],
+      "foto": "foto/pad-facciata.webp",
+      "descrizione": "La facciata sul canale dopo il restauro",
+      "didascalia": "La facciata sul canale dopo il restauro"
+    },
+    {
+      "titolo": "Il contributo di Ghiraldini",
+      "testo": "Abbiamo contribuito al restauro eseguendo le opere di impermeabilizzazione.\n\nIn un edificio storico questo lavoro protegge le strutture esistenti dall’acqua senza alterare l’aspetto originale.\n\nDurante il restauro gran parte della copertura è stata sostituita nel rispetto delle geometrie originali, con l’inserimento di nuovi abbaini e pozzi di luce.",
+      "dati": [],
+      "foto": "foto/pad-tetto.webp",
+      "descrizione": "La copertura restaurata, con i nuovi abbaini",
+      "didascalia": "La copertura restaurata, con i nuovi abbaini"
+    }
+  ],
+  "crediti": "Fotografie: [HeavenMI](https://commons.wikimedia.org/wiki/File:Peschiera_del_Garda_-_Padiglione_Grandi_Ufficiali.jpg) (2023), [Fabio Pani](https://commons.wikimedia.org/wiki/File:Canale_di_Mezzo_and_Caserma_XXV_Aprile,_Peschiera_del_Garda,_Italy.jpg) (2026) e [Krzysztof Golik](https://commons.wikimedia.org/wiki/File:Fortress_of_Peschiera_del_Garda_%284%29.jpg) (fortezza), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.it); [Massimo Telò](https://commons.wikimedia.org/wiki/File:Peschiera-Padiglione_Grandi_Ufficiali.JPG) (2013), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.it). Immagini ritagliate e ritoccate nel colore."
+}

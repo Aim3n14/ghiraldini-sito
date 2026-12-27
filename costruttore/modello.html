@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{titolo}}</title>
+<meta name="description" content="{{descrizione}}">
+{{robots}}{{canonico}}<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{logo}}">
+<link rel="preload" href="font/switzer.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/sera.webp" as="image" media="(min-width:1500px) and (min-height:501px),(min-width:761px) and (min-height:501px) and (min-resolution:1.3dppx)">
+<link rel="preload" href="img/t/sera.webp" as="image" media="(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px)">
+<link rel="preload" href="img/m/sera.webp" as="image" media="(max-height:500px) and (orientation:landscape),(min-width:761px) and (max-width:1499px) and (max-resolution:1.29dppx)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="{{nome_a}}">
+<meta property="og:title" content="{{nome_a}}">
+<meta property="og:description" content="{{social}}">
+<meta property="og:url" content="{{indirizzo}}">
+<meta property="og:image" content="{{indirizzo}}img/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{dati}}</script>
+<script>/* se il codice non parte, la pagina torna alla versione senza JavaScript */document.documentElement.className = 'js'; addEventListener('error', e => { if (!window.partito && (e.message || /sito\.js/.test(e.target.src || ''))) document.documentElement.className = ''; }, true);</script>
+<link rel="stylesheet" href="stile.css?v={{v_stile}}">
+</head>
+<body>
+<a class="salta" href="#servizi">Vai al contenuto</a>
+<header class="barra scura" id="barra">
+  <a class="pillola" id="scrivi" href="#contatti"><span>Contattaci</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  <a class="marchio" href="#inizio" data-vai="inizio" aria-label="{{breve_a}}, torna all’inizio"><img src="{{logo}}" alt="" width="36" height="40"><span>{{breve}}</span></a>
+  <button class="apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<div class="velo" id="velo"></div>
+<nav id="menu" aria-label="Menu principale">
+  <button class="serra" type="button">Chiudi</button>
+  <div class="lista">
+    <p>Cosa facciamo</p>
+    {{menu_sistemi}}
+    <p>Chi siamo</p>
+    <a href="#storia">Azienda</a><a href="#come">Come lavoriamo</a><a href="#progetti">Progetti</a>
+    <p>Informazioni</p>
+    <a href="#domande">Domande frequenti</a><a href="#contatti">Contatti</a>
+  </div>
+  <div class="base"><a href="tel:{{tel}}">{{telefono}}</a><a href="mailto:{{email}}">{{email}}</a></div>
+</nav>
+<section class="pagina" id="pagina" role="dialog" aria-modal="false" aria-labelledby="titolo-contatti" tabindex="-1">
+  <div class="foglio">
+    <div class="intro"><h2 id="titolo-contatti">{{contatti_titolo}}</h2>
+      <p>{{contatti_testo}}</p>
+      <dl><div><dt>Telefono</dt><dd><a href="tel:{{tel}}">{{telefono}}</a></dd></div><div><dt>Email</dt><dd><a href="mailto:{{email}}">{{email}}</a></dd></div><div><dt>Orari</dt><dd>{{giorni}}<br>{{orari}}</dd></div><div><dt>Sede</dt><dd>{{via}}, {{comune}} ({{provincia}})</dd></div></dl></div>
+    <form id="modulo" novalidate>
+      <label>Nome e cognome<input name="nome" autocomplete="name" required></label>
+      <label>Telefono<input name="telefono" type="tel" autocomplete="tel" required></label>
+      <label class="largo">Comune del cantiere<input name="comune" autocomplete="address-level2"></label>
+      <fieldset class="largo"><legend>Chi sei</legend><div class="scelte"><label><input type="radio" name="ruolo" value="Impresa edile"><span>Impresa edile</span></label><label><input type="radio" name="ruolo" value="Progettista"><span>Progettista</span></label><label><input type="radio" name="ruolo" value="Azienda o ente"><span>Azienda o ente</span></label><label><input type="radio" name="ruolo" value="Condominio"><span>Condominio</span></label><label><input type="radio" name="ruolo" value="Privato"><span>Privato</span></label></div></fieldset>
+      <label class="largo">Descrizione del progetto<textarea name="messaggio" rows="2" placeholder="Superfici indicative, tempi del cantiere, esigenze particolari"></textarea></label>
+      <div class="foto largo"><ul id="fila-foto" hidden></ul><label class="aggiungi"><input type="file" id="foto" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="nota-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi foto</span></label><p id="nota-foto" role="status"></p></div>
+      <details class="altro largo"><summary>Aggiungi altri dettagli, se vuoi</summary><div><label class="largo">Azienda o studio<input name="azienda" autocomplete="organization"></label><fieldset class="largo"><legend>Tipo di intervento</legend><div class="scelte"><label><input type="radio" name="intervento" value="Nuova costruzione"><span>Nuova costruzione</span></label><label><input type="radio" name="intervento" value="Ristrutturazione"><span>Ristrutturazione</span></label><label><input type="radio" name="intervento" value="Manutenzione"><span>Manutenzione</span></label><label><input type="radio" name="intervento" value="Infiltrazione in corso"><span>Infiltrazione in corso</span></label></div></fieldset><fieldset class="largo"><legend>Parte dell’edificio</legend><div class="scelte"><label><input type="radio" name="parte" value="Copertura"><span>Copertura</span></label><label><input type="radio" name="parte" value="Terrazza"><span>Terrazza</span></label><label><input type="radio" name="parte" value="Fondazioni o interrato"><span>Fondazioni o interrato</span></label><label><input type="radio" name="parte" value="Più parti"><span>Più parti</span></label></div></fieldset></div></details>
+      <p class="trappola" aria-hidden="true"><label>Non compilare<input name="sito" tabindex="-1" autocomplete="off"></label></p>
+      <p class="esito largo" id="esito" role="status"></p>
+      <div class="invia largo"><button class="pillola piena"><span>Prepara l’email</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><p><span id="come-invia">Si apre la tua app di posta con il messaggio già compilato.</span> <a href="privacy.html">Informativa sulla privacy</a></p></div>
+      <button class="copia largo" type="button" id="copia" hidden>Copia il messaggio</button>
+    </form>
+  </div>
+</section>
+
+<section class="pagina" id="progetti" role="dialog" aria-modal="false" aria-labelledby="titolo-progetti" tabindex="-1" data-titolo="{{progetto_titolo}}">
+{{progetto}}{{altri}}  <div class="saluto"><h3>{{contatti_titolo}}</h3><a class="pillola" href="#contatti"><span>Contattaci</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+{{crediti}}</section>
+
+<main>
+<section class="viaggio" id="viaggio" aria-label="Cosa facciamo, dentro un edificio">
+  <div class="palco" id="palco">
+    <canvas id="tela" role="img" aria-label="Un edificio in sezione al crepuscolo: capannone, uffici, terrazza e garage interrato"></canvas>
+    <div class="ombra"></div>
+    <div class="testi" id="testi">{{casa}}</div>
+    <div id="punti">{{punti}}</div>
+    <div class="confronto" id="confronto"><input type="range" min="0" max="100" value="50" aria-label="Confronta prima e dopo il lavoro"><i aria-hidden="true"></i><b class="p">Prima</b><b class="d">Dopo</b></div>
+    <span class="giu on">Scorri per entrare</span>
+    <div class="fondo"><p class="nota" id="nota">Immagine dimostrativa</p><a class="oltre" href="#servizi">Vai ai servizi<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
+  </div>
+</section>
+
+<section class="scena" id="servizi"><div class="fissa">
+  {{apertura}}
+  <div class="sopra"><h2>{{apertura_titolo}}</h2><p>{{apertura_testo}}</p></div>
+</div></section>
+
+<section class="casi" id="quattro"><div class="elenco"><h2>{{sistemi_titolo}}</h2>{{sistemi}}</div></section>
+
+<section class="metodo" id="come">
+  <div class="quadri" id="quadri" aria-hidden="true">{{quadri}}</div>
+  <div class="corsa"><h2>{{metodo_titolo}}</h2><ol id="passi">{{passi}}</ol></div>
+</section>
+
+<section class="scena mantova" id="storia"><div class="fissa">
+  {{storia_foto}}
+  <div class="sopra"><h2>{{storia_titolo}}</h2><div class="voci"><p>{{ieri}}</p><p>{{oggi}}</p></div></div>
+</div></section>
+
+<section class="sez" id="clienti">
+  <h2>{{clienti_titolo}}</h2>
+  <ul id="chi">{{clienti}}</ul>
+  <p class="zone">{{zone}}</p>
+</section>
+
+<section class="partner" id="partner"><h2>{{partner_titolo}}</h2><ul>{{partner}}</ul></section>
+
+<section class="sez" id="lavoro">
+  <div class="capo"><h2>{{cantiere_titolo}}</h2><div class="frecce"><button type="button" data-passo="-1" aria-label="Foto precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-passo="1" aria-label="Foto seguente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="nastro" id="nastro" tabindex="0" aria-label="Foto di cantiere">{{cantiere}}</div>
+</section>
+
+<section class="sez domande" id="domande">
+  <h2>{{domande_titolo}}</h2>
+  <div>{{domande}}</div>
+</section>
+
+<section class="chiamata" id="invito">
+  <img src="img/dopo.webp" alt="L’edificio al crepuscolo" loading="lazy">
+  <div><h2>{{invito_titolo}}</h2><p>{{invito_testo}}</p><a class="pillola grande" href="#contatti"><span>Contattaci</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+</section>
+
+<section class="sede" id="sede">
+  <div class="carta"><iframe title="Mappa della sede: {{via}}, {{comune}}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q={{mappa}}&amp;z=14&amp;hl=it&amp;output=embed"></iframe></div>
+  <address><h2>{{sede_titolo}}</h2><p>{{via}}, {{cap}} {{comune}} ({{provincia}})<br>{{giorni}}, {{orari}}</p><a class="bot chiaro" href="https://www.google.com/maps/dir/?api=1&amp;destination={{mappa}}" target="_blank" rel="noopener">Apri le indicazioni</a></address>
+</section>
+<footer>
+  <a class="marchio" href="#inizio" data-vai="inizio" aria-label="{{breve_a}}, torna all’inizio"><img src="{{logo}}" alt=""><span>{{breve}}</span></a>
+  <ul><li><a href="#quattro">I nostri sistemi</a></li><li><a href="#progetti">Progetti</a></li><li><a href="#storia">Azienda</a></li><li><a href="#come">Come lavoriamo</a></li><li><a href="#domande">Domande frequenti</a></li><li><a href="#contatti">Contatti</a></li></ul>
+  <p>{{via}}<br>{{cap}} {{comune}} ({{provincia}})</p>
+  <p><a href="tel:{{tel}}">{{telefono}}</a><br><a href="mailto:{{email}}">{{email}}</a></p>
+  <p class="addio">{{frase_finale}}</p>
+  <p class="fine-pagina"><span>{{nome}}</span><span>P.I. {{piva}}</span><span>L’edificio in sezione è un’immagine dimostrativa</span><a href="privacy.html">Privacy</a></p>
+</footer>
+</main>
+<script src="sito.js?v={{v_sito}}"></script>
+</body>
+</html>

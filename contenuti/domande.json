@@ -1,0 +1,29 @@
+{
+  "titolo": "Domande frequenti",
+  "domande": [
+    {
+      "domanda": "Lavorate con imprese edili e progettisti?",
+      "risposta": "Sì. Interveniamo come impresa specializzata nelle nuove costruzioni, nelle ristrutturazioni e nei restauri, in accordo con l’impresa e la direzione lavori."
+    },
+    {
+      "domanda": "In quale fase del cantiere conviene contattarvi?",
+      "risposta": "Il prima possibile. Se partecipiamo già in fase di progetto possiamo valutare insieme pendenze, scarichi e raccordi, che sono i punti più delicati."
+    },
+    {
+      "domanda": "Intervenite anche su edifici esistenti?",
+      "risposta": "Sì. Rifacciamo e impermeabilizziamo coperture, terrazze e parti interrate di case, capannoni ed edifici pubblici."
+    },
+    {
+      "domanda": "Quanto costa il sopralluogo?",
+      "risposta": "Il sopralluogo e il preventivo sono gratuiti e senza impegno."
+    },
+    {
+      "domanda": "Quanto dura un’impermeabilizzazione?",
+      "risposta": "Dipende dal sistema scelto, dalla qualità della posa, dall’esposizione e dalla manutenzione. In buone condizioni un sistema in bitume può superare i 20 anni e uno sintetico i 25."
+    },
+    {
+      "domanda": "Come si sceglie tra bitume e sintetico?",
+      "risposta": "Il bitume è adatto a capannoni e coperture piane o poco inclinate. Il sintetico si applica anche sulle superfici curve e richiede poca manutenzione. La scelta finale dipende dal sopralluogo."
+    }
+  ]
+}

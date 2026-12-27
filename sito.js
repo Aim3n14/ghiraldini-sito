@@ -207,7 +207,8 @@ const sopra = () => menu.classList.contains('su') || !!aperta;
 function blocca() { const s = sopra(), l = innerWidth - document.documentElement.clientWidth, r = document.documentElement.style; if (s && r.overflow !== 'hidden') { r.overflow = 'hidden'; document.body.style.paddingRight = l ? l + 'px' : ''; } if (!s) { r.overflow = ''; document.body.style.paddingRight = ''; } const m = menu.classList.contains('su'), p = aperta === 'contatti'; menu.inert = !m; pag.inert = !p || m; prog.inert = aperta !== 'progetti' || m; testa.inert = m; $('main').inert = s; }
 function apriMenu() { prepara(); menu.classList.add('su'); velo.classList.add('su'); apri.setAttribute('aria-expanded', 'true'); blocca(); $('.serra').focus({ preventScroll: true }); }
 function chiudi() { if (!menu.classList.contains('su')) return; menu.classList.remove('su'); velo.classList.remove('su'); apri.setAttribute('aria-expanded', 'false'); blocca(); apri.focus({ preventScroll: true }); }
-let mossa = false, tornaA = null; const TITOLI = { '': document.title, progetti: 'Padiglione degli Ufficiali, Peschiera del Garda | Ghiraldini Impermeabilizzazioni', contatti: 'Contatti | Ghiraldini Impermeabilizzazioni' };
+const NOME = $('meta[property="og:site_name"]').content, RECAPITO = $('.base a[href^="tel:"]').textContent, EMAIL = $('.base a[href^="mailto:"]').textContent; /* recapiti: arrivano dalla pagina, si cambiano dal pannello */
+let mossa = false, tornaA = null; const TITOLI = { '': document.title, progetti: prog.dataset.titolo + ' | ' + NOME, contatti: 'Contatti | ' + NOME };
 /* i contatti si aprono sopra i progetti: chiudendoli si torna dov'eri */
 const prepara = () => prog.classList.add('pronta'); /* le foto dei progetti si caricano solo quando servono */
 function mostra(n) {
@@ -236,10 +237,8 @@ addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize'
 const casi = $$('.elenco article'); casi.forEach(e => { e.firstElementChild.onclick = () => casi.forEach(x => { x.classList.toggle('on', x === e); x.firstElementChild.setAttribute('aria-expanded', x === e); }); });
 
 /* ---------- galleria ---------- */
-const LARGHE_FOTO = { saldatura: 2268, malta: 2800, primer: 1900 };
-const GESTI = [['saldatura', 'Saldatura a caldo.', 'La fiamma unisce i teli di bitume lungo le sovrapposizioni.', '50% 55%'], ['malta', 'Malta cementizia elastica.', 'Si applica in due mani, con la rete di rinforzo.', '30% 50%'], ['primer', 'Preparazione del fondo.', 'La superficie viene pulita e trattata prima della posa.', '50% 50%']];
-const na = $('#nastro'); na.innerHTML = GESTI.map(x => `<figure><img src="foto/${x[0]}.webp" srcset="foto/m/${x[0]}.webp 1280w, foto/${x[0]}.webp ${LARGHE_FOTO[x[0]]}w" sizes="(max-width:760px) 90vw, 70vw" alt="" loading="lazy" style="object-position:${x[3]}"><figcaption><b>${x[1]}</b> ${x[2]}</figcaption></figure>`).join('');
-let mezzo = 0; const largoFoto = () => na.children[1].offsetLeft - na.children[0].offsetLeft, inFondo = () => na.scrollLeft >= na.scrollWidth - na.clientWidth - 4;
+const na = $('#nastro');
+let mezzo = 0; const largoFoto = () => na.children[1] ? na.children[1].offsetLeft - na.children[0].offsetLeft : na.clientWidth, inFondo = () => na.scrollLeft >= na.scrollWidth - na.clientWidth - 4;
 function centro() { mezzo = Math.round(na.scrollLeft / largoFoto()); $$('.frecce button').forEach((x, i) => { x.disabled = i ? inFondo() : na.scrollLeft < 4; }); }
 const muovi = d => na.scrollTo({ left: Math.max(0, (mezzo + d) * largoFoto()), behavior: calma ? 'instant' : 'smooth' });
 na.addEventListener('scroll', centro, { passive: true }); addEventListener('resize', centro); $$('.frecce button').forEach(x => { x.onclick = () => muovi(+x.dataset.passo); }); na.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); muovi(e.key === 'ArrowRight' ? 1 : -1); } }; requestAnimationFrame(centro);
@@ -283,14 +282,14 @@ $('#modulo').onsubmit = async e => {
   const manca = [...m.querySelectorAll('[required]')].filter(x => { const no = !x.value.trim() || (x.name === 'telefono' && x.value.replace(/\D/g, '').length < 6); x.setAttribute('aria-invalid', no); return no; });
   if (manca.length) { dice(manca.length === 2 ? 'Inserisci il tuo nome e un numero di telefono valido.' : manca[0].name === 'nome' ? 'Inserisci il tuo nome.' : 'Inserisci un numero di telefono valido.', true); manca[0].focus(); return; }
   const d = new FormData(m); if (d.get('sito')) return; d.delete('sito'); testoPronto = VOCI.filter(x => d.get(x[1])).map(x => x[0] + ': ' + d.get(x[1])).join('\n'); if (ALLEGATI.length && !invio) testoPronto += '\nFoto da allegare: ' + ALLEGATI.map(f => f.nome).join(', ');
-  if (!invio) { dice('Il messaggio è pronto nella tua app di posta.' + (ALLEGATI.length ? ' Prima di inviarlo, allega ' + (ALLEGATI.length === 1 ? 'la foto che hai scelto' : 'le foto che hai scelto') + '.' : '') + ' Se non si apre, copialo e scrivici a info@copertureghiraldini.com, oppure chiama lo 0376 849519.'); $('#copia').hidden = false; $('#copia').textContent = 'Copia il messaggio'; return posta('mailto:info@copertureghiraldini.com?subject=' + encodeURIComponent('Richiesta di contatto dal sito') + '&body=' + encodeURIComponent(testoPronto)); }
+  if (!invio) { dice('Il messaggio è pronto nella tua app di posta.' + (ALLEGATI.length ? ' Prima di inviarlo, allega ' + (ALLEGATI.length === 1 ? 'la foto che hai scelto' : 'le foto che hai scelto') + '.' : '') + ' Se non si apre, copialo e scrivici a ' + EMAIL + ', oppure chiama lo ' + RECAPITO + '.'); $('#copia').hidden = false; $('#copia').textContent = 'Copia il messaggio'; return posta('mailto:' + EMAIL + '?subject=' + encodeURIComponent('Richiesta di contatto dal sito') + '&body=' + encodeURIComponent(testoPronto)); }
   bot.disabled = true; dice('Invio in corso.');
   ALLEGATI.forEach(f => d.append('foto', f.file, f.file.name));
   try { const r = await fetch(invio, ALLEGATI.length ? { method: 'POST', headers: { Accept: 'application/json' }, body: d } : { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(d)) }); if (!r.ok) throw 0; m.reset(); ALLEGATI.splice(0).forEach(f => URL.revokeObjectURL(f.url)); mostraAllegati(); dice('Richiesta inviata. Ti ricontatteremo al numero che hai indicato.'); }
-  catch { dice('L’invio non è riuscito e i dati sono ancora qui. Riprova tra poco o chiama lo 0376 849519.', true); }
+  catch { dice('L’invio non è riuscito e i dati sono ancora qui. Riprova tra poco o chiama lo ' + RECAPITO + '.', true); }
   bot.disabled = false;
 };
-$('#copia').onclick = async e => { try { await navigator.clipboard.writeText(testoPronto); e.target.textContent = 'Messaggio copiato'; } catch { e.target.textContent = 'Copia non riuscita, chiama lo 0376 849519'; } };
+$('#copia').onclick = async e => { try { await navigator.clipboard.writeText(testoPronto); e.target.textContent = 'Messaggio copiato'; } catch { e.target.textContent = 'Copia non riuscita, chiama lo ' + RECAPITO; } };
 $('#modulo').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); $('#esito').textContent = ''; $('#copia').hidden = true; });
 
 /* ---------- partenza ---------- */

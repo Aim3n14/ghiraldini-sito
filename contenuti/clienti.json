@@ -1,0 +1,24 @@
+{
+  "titolo": "Per chi lavoriamo",
+  "gruppi": [
+    {
+      "nome": "Imprese e progettisti",
+      "testo": "Li affianchiamo nelle nuove costruzioni, nelle ristrutturazioni e nei restauri.",
+      "foto": "foto/imprese.webp",
+      "descrizione": "Un muro in calcestruzzo armato in costruzione"
+    },
+    {
+      "nome": "Aziende ed enti pubblici",
+      "testo": "Interveniamo su capannoni, magazzini ed edifici pubblici.",
+      "foto": "foto/aziende.webp",
+      "descrizione": "La copertura di un capannone industriale vista dall’alto"
+    },
+    {
+      "nome": "Privati e condomini",
+      "testo": "Proteggiamo case e palazzine, in fase di ristrutturazione o manutenzione.",
+      "foto": "foto/case.webp",
+      "descrizione": "Le coperture piane di due palazzine viste dall’alto"
+    }
+  ],
+  "zone": "Operiamo nelle province di Mantova, Brescia e Verona e valutiamo lavori in tutto il Nord Italia."
+}

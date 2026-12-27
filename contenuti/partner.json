@@ -1,0 +1,17 @@
+{
+  "titolo": "I nostri partner",
+  "loghi": [
+    {
+      "nome": "Index, a Sika company",
+      "logo": "partner/index.png"
+    },
+    {
+      "nome": "Volteco, the waterproof technology",
+      "logo": "partner/volteco.png"
+    },
+    {
+      "nome": "Marcegaglia",
+      "logo": "partner/marcegaglia.png"
+    }
+  ]
+}

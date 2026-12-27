@@ -1,0 +1,13 @@
+{
+  "titolo": "Un’impresa di famiglia dal 1960",
+  "ieri": {
+    "testo": "Fortunato Ghiraldini ha fondato l’impresa dopo anni di esperienza in una storica ditta del Mantovano. Con l’ingresso del figlio Luca ha introdotto nuove tecnologie, ampliato la squadra ed esteso l’attività a Brescia e Verona.",
+    "foto": "foto/mantova.webp",
+    "descrizione": "Mantova al crepuscolo, vista dal lago"
+  },
+  "oggi": {
+    "testo": "Oggi seguiamo internamente ogni fase, dalla carpenteria all’isolamento, con materiali certificati e personale specializzato.",
+    "foto": "foto/cantiere.webp",
+    "descrizione": "La posa di una grande copertura industriale in un cantiere Ghiraldini"
+  }
+}

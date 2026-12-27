@@ -1,0 +1,1234 @@
+# Pannello del sito (app.pagescms.org). I limiti di lunghezza vengono controllati anche prima di pubblicare.
+media:
+- name: foto
+  label: Foto
+  input: foto
+  output: foto
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  rename: safe
+  maxsize: 20MB
+- name: loghi
+  label: Loghi
+  input: partner
+  output: partner
+  extensions:
+  - png
+  - jpg
+  - jpeg
+  - webp
+  - svg
+  rename: safe
+  maxsize: 5MB
+content:
+- name: progetti
+  label: Progetti
+  type: collection
+  path: contenuti/progetti
+  format: json
+  filename:
+    template: '{primary}.json'
+    field: create
+  subfolders: false
+  create:
+    label: Aggiungi un progetto
+  view:
+    primary: titolo
+    fields:
+    - titolo
+    - luogo
+    - anno
+    - posizione
+    - visibile
+    sort:
+    - posizione
+    - titolo
+    search:
+    - titolo
+    - luogo
+    default:
+      sort: posizione
+      order: asc
+  fields:
+  - name: titolo
+    label: Nome del progetto
+    type: string
+    required: true
+    options:
+      maxlength: 60
+  - name: luogo
+    label: Comune
+    type: string
+    description: 'Per esempio: Desenzano del Garda (BS). Aiuta a farsi trovare in zona.'
+    required: true
+    options:
+      maxlength: 50
+  - name: anno
+    label: Anno
+    type: string
+    options:
+      maxlength: 20
+  - name: visibile
+    label: Visibile sul sito
+    type: boolean
+    default: true
+  - name: posizione
+    label: Posizione
+    type: number
+    required: true
+    default: 2
+    description: 1 = progetto principale, quello che si apre da «Progetti». Gli altri compaiono sotto, in ordine.
+    options:
+      min: 1
+      max: 99
+  - name: presentazione
+    label: Presentazione
+    type: text
+    description: Una o due frasi, sotto il nome.
+    required: true
+    options:
+      maxlength: 180
+  - name: foto
+    label: Foto
+    type: object
+    required: true
+    description: La prima è quella principale. Usate solo foto vostre o di cui avete il permesso.
+    list:
+      min: 1
+      max: 8
+      collapsible:
+        collapsed: true
+        summary: '{index}. {fields.didascalia}'
+    fields:
+    - name: foto
+      label: Foto
+      type: image
+      description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+      required: true
+      options:
+        media: foto
+    - name: descrizione
+      label: Descrizione della foto
+      type: string
+      description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+      options:
+        maxlength: 140
+    - name: didascalia
+      label: Didascalia
+      type: string
+      options:
+        maxlength: 60
+    - name: orizzontale
+      label: Punto da tenere in vista, orizzontale
+      type: number
+      description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+      options:
+        min: 0
+        max: 100
+    - name: verticale
+      label: Punto da tenere in vista, verticale
+      type: number
+      description: 0 = alto, 50 = centro, 100 = basso.
+      options:
+        min: 0
+        max: 100
+  - name: intro_titolo
+    label: Titolo dell’introduzione
+    type: string
+    options:
+      maxlength: 60
+  - name: intro_testo
+    label: Introduzione
+    type: text
+    options:
+      maxlength: 600
+  - name: capitoli
+    label: Capitoli
+    type: object
+    description: 'Facoltativi: il problema, la soluzione, le fasi del lavoro.'
+    list:
+      min: 0
+      max: 6
+      collapsible:
+        collapsed: true
+        summary: '{index}. {fields.titolo}'
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 45
+    - name: testo
+      label: Testo
+      type: text
+      description: Lasciate una riga vuota per andare a un nuovo paragrafo.
+      options:
+        maxlength: 900
+    - name: foto
+      label: Foto
+      type: image
+      description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+      options:
+        media: foto
+    - name: descrizione
+      label: Descrizione della foto
+      type: string
+      description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+      options:
+        maxlength: 140
+    - name: didascalia
+      label: Didascalia
+      type: string
+      options:
+        maxlength: 70
+    - name: dati
+      label: Dati
+      type: object
+      list:
+        min: 0
+        max: 4
+        collapsible:
+          collapsed: true
+          summary: '{fields.voce}'
+      fields:
+      - name: voce
+        label: Dato
+        type: string
+        description: 'Per esempio: 1.200 m², 2025, Impresa edile'
+        required: true
+        options:
+          maxlength: 22
+      - name: valore
+        label: Spiegazione
+        type: string
+        required: true
+        options:
+          maxlength: 70
+  - name: crediti
+    label: Autori delle foto
+    type: text
+    description: 'Facoltativo. Per un collegamento: [nome](https://indirizzo)'
+    options:
+      maxlength: 1600
+- name: pagina
+  label: Pagina principale
+  type: group
+  items:
+  - name: casa
+    label: La casa (solo i testi)
+    type: file
+    path: contenuti/casa.json
+    fields:
+    - name: inizio
+      label: Apertura
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 30
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 150
+      - name: nota
+        label: Riga in evidenza
+        type: string
+        options:
+          maxlength: 36
+    - name: dove
+      label: Dove interveniamo
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 30
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 105
+    - name: problema
+      label: Il problema
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 30
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 105
+    - name: bitume
+      label: Coperture in bitume
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 26
+      - name: testo
+        label: Presentazione
+        type: text
+        required: true
+        options:
+          maxlength: 105
+      - name: fasi
+        label: Fasi
+        type: object
+        required: true
+        description: 'Sono 5 e seguono le immagini della casa: si possono riscrivere, non aggiungere né spostare.'
+        list:
+          min: 5
+          max: 5
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.nome}'
+        fields:
+        - name: nome
+          label: Nome della fase
+          type: string
+          required: true
+          options:
+            maxlength: 22
+        - name: testo
+          label: Spiegazione
+          type: text
+          required: true
+          options:
+            maxlength: 108
+      - name: vantaggio
+        label: Vantaggio, in evidenza
+        type: string
+        options:
+          maxlength: 52
+      - name: uso
+        label: Per che cosa è adatto
+        type: string
+        options:
+          maxlength: 66
+      - name: etichetta
+        label: Etichetta sul disegno della casa
+        type: string
+        required: true
+        options:
+          maxlength: 28
+      - name: materiale
+        label: Materiale, sotto l’etichetta
+        type: string
+        required: true
+        options:
+          maxlength: 24
+    - name: sintetico
+      label: Coperture sintetiche
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 26
+      - name: testo
+        label: Presentazione
+        type: text
+        required: true
+        options:
+          maxlength: 105
+      - name: fasi
+        label: Fasi
+        type: object
+        required: true
+        description: 'Sono 3 e seguono le immagini della casa: si possono riscrivere, non aggiungere né spostare.'
+        list:
+          min: 3
+          max: 3
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.nome}'
+        fields:
+        - name: nome
+          label: Nome della fase
+          type: string
+          required: true
+          options:
+            maxlength: 22
+        - name: testo
+          label: Spiegazione
+          type: text
+          required: true
+          options:
+            maxlength: 108
+      - name: vantaggio
+        label: Vantaggio, in evidenza
+        type: string
+        options:
+          maxlength: 52
+      - name: uso
+        label: Per che cosa è adatto
+        type: string
+        options:
+          maxlength: 66
+      - name: etichetta
+        label: Etichetta sul disegno della casa
+        type: string
+        required: true
+        options:
+          maxlength: 28
+      - name: materiale
+        label: Materiale, sotto l’etichetta
+        type: string
+        required: true
+        options:
+          maxlength: 24
+    - name: terrazze
+      label: Terrazze
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 26
+      - name: testo
+        label: Presentazione
+        type: text
+        required: true
+        options:
+          maxlength: 105
+      - name: fasi
+        label: Fasi
+        type: object
+        required: true
+        description: 'Sono 4 e seguono le immagini della casa: si possono riscrivere, non aggiungere né spostare.'
+        list:
+          min: 4
+          max: 4
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.nome}'
+        fields:
+        - name: nome
+          label: Nome della fase
+          type: string
+          required: true
+          options:
+            maxlength: 22
+        - name: testo
+          label: Spiegazione
+          type: text
+          required: true
+          options:
+            maxlength: 108
+      - name: vantaggio
+        label: Vantaggio, in evidenza
+        type: string
+        options:
+          maxlength: 52
+      - name: uso
+        label: Per che cosa è adatto
+        type: string
+        options:
+          maxlength: 66
+      - name: etichetta
+        label: Etichetta sul disegno della casa
+        type: string
+        required: true
+        options:
+          maxlength: 28
+      - name: materiale
+        label: Materiale, sotto l’etichetta
+        type: string
+        required: true
+        options:
+          maxlength: 24
+    - name: fondazioni
+      label: Fondazioni e interrati
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 26
+      - name: testo
+        label: Presentazione
+        type: text
+        required: true
+        options:
+          maxlength: 105
+      - name: fasi
+        label: Fasi
+        type: object
+        required: true
+        description: 'Sono 3 e seguono le immagini della casa: si possono riscrivere, non aggiungere né spostare.'
+        list:
+          min: 3
+          max: 3
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.nome}'
+        fields:
+        - name: nome
+          label: Nome della fase
+          type: string
+          required: true
+          options:
+            maxlength: 22
+        - name: testo
+          label: Spiegazione
+          type: text
+          required: true
+          options:
+            maxlength: 108
+      - name: vantaggio
+        label: Vantaggio, in evidenza
+        type: string
+        options:
+          maxlength: 52
+      - name: uso
+        label: Per che cosa è adatto
+        type: string
+        options:
+          maxlength: 66
+      - name: etichetta
+        label: Etichetta sul disegno della casa
+        type: string
+        required: true
+        options:
+          maxlength: 28
+      - name: materiale
+        label: Materiale, sotto l’etichetta
+        type: string
+        required: true
+        options:
+          maxlength: 24
+      - name: marchio_testo
+        label: Frase sopra il marchio
+        type: string
+        options:
+          maxlength: 56
+      - name: marchio_nome
+        label: Nome del marchio
+        type: string
+        options:
+          maxlength: 30
+      - name: marchio_logo
+        label: Logo del marchio
+        type: image
+        description: Meglio PNG con sfondo trasparente o bianco.
+        options:
+          media: loghi
+    - name: risultato
+      label: Prima e dopo
+      type: object
+      collapsible:
+        collapsed: true
+        summary: '{fields.titolo}'
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 30
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 105
+  - name: sistemi
+    label: I sistemi
+    type: file
+    path: contenuti/sistemi.json
+    fields:
+    - name: apertura
+      label: Schermata di apertura
+      type: object
+      fields:
+      - name: titolo
+        label: Titolo
+        type: text
+        description: Andate a capo dove volete spezzare il titolo.
+        required: true
+        options:
+          maxlength: 60
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 220
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: descrizione
+        label: Descrizione della foto
+        type: string
+        description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+        options:
+          maxlength: 140
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+    - name: titolo
+      label: Titolo dell’elenco
+      type: string
+      required: true
+      options:
+        maxlength: 30
+    - name: sistemi
+      label: Sistemi
+      type: object
+      required: true
+      list:
+        min: 1
+        max: 6
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.nome}'
+      fields:
+      - name: nome
+        label: Nome
+        type: string
+        required: true
+        options:
+          maxlength: 30
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 150
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: descrizione
+        label: Descrizione della foto
+        type: string
+        description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+        options:
+          maxlength: 140
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+      - name: fasi
+        label: Collegamento alla casa
+        type: select
+        options:
+          values:
+          - value: bitume
+            label: Coperture in bitume
+          - value: sintetico
+            label: Coperture sintetiche
+          - value: terrazze
+            label: Terrazze
+          - value: fondazioni
+            label: Fondazioni e interrati
+  - name: metodo
+    label: Come lavoriamo
+    type: file
+    path: contenuti/metodo.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 30
+    - name: passi
+      label: Passi
+      type: object
+      required: true
+      description: Sono sempre 4.
+      list:
+        min: 4
+        max: 4
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.nome}'
+      fields:
+      - name: nome
+        label: Nome
+        type: string
+        required: true
+        options:
+          maxlength: 26
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 170
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+  - name: storia
+    label: L’azienda
+    type: file
+    path: contenuti/storia.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 45
+    - name: ieri
+      label: La storia
+      type: object
+      fields:
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 300
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: descrizione
+        label: Descrizione della foto
+        type: string
+        description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+        options:
+          maxlength: 140
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+    - name: oggi
+      label: Oggi
+      type: object
+      fields:
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 300
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: descrizione
+        label: Descrizione della foto
+        type: string
+        description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+        options:
+          maxlength: 140
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+  - name: clienti
+    label: Per chi lavoriamo
+    type: file
+    path: contenuti/clienti.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 30
+    - name: gruppi
+      label: Gruppi
+      type: object
+      required: true
+      list:
+        min: 2
+        max: 4
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.nome}'
+      fields:
+      - name: nome
+        label: Nome
+        type: string
+        required: true
+        options:
+          maxlength: 34
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 110
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: descrizione
+        label: Descrizione della foto
+        type: string
+        description: Che cosa si vede. La leggono Google e chi non può vedere l’immagine.
+        options:
+          maxlength: 140
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+    - name: zone
+      label: Zone in cui lavorate
+      type: text
+      required: true
+      options:
+        maxlength: 160
+  - name: partner
+    label: Partner
+    type: file
+    path: contenuti/partner.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 30
+    - name: loghi
+      label: Loghi
+      type: object
+      required: true
+      list:
+        min: 1
+        max: 8
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.nome}'
+      fields:
+      - name: nome
+        label: Nome dell’azienda
+        type: string
+        required: true
+        options:
+          maxlength: 50
+      - name: logo
+        label: Logo
+        type: image
+        description: PNG con sfondo trasparente o bianco. Pubblicate solo loghi che avete il permesso di usare.
+        required: true
+        options:
+          media: loghi
+  - name: cantiere
+    label: In cantiere (foto)
+    type: file
+    path: contenuti/cantiere.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 30
+    - name: foto
+      label: Foto
+      type: object
+      required: true
+      list:
+        min: 1
+        max: 12
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.titolo}'
+      fields:
+      - name: foto
+        label: Foto
+        type: image
+        description: 'JPG, PNG o WebP. Meglio orizzontale e larga almeno 2000 pixel: il sito la rimpicciolisce da solo.'
+        required: true
+        options:
+          media: foto
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 40
+      - name: testo
+        label: Testo
+        type: text
+        options:
+          maxlength: 110
+      - name: orizzontale
+        label: Punto da tenere in vista, orizzontale
+        type: number
+        description: 0 = sinistra, 50 = centro, 100 = destra. Serve quando la foto viene tagliata ai lati.
+        options:
+          min: 0
+          max: 100
+      - name: verticale
+        label: Punto da tenere in vista, verticale
+        type: number
+        description: 0 = alto, 50 = centro, 100 = basso.
+        options:
+          min: 0
+          max: 100
+  - name: domande
+    label: Domande frequenti
+    type: file
+    path: contenuti/domande.json
+    fields:
+    - name: titolo
+      label: Titolo
+      type: string
+      required: true
+      options:
+        maxlength: 34
+    - name: domande
+      label: Domande
+      type: object
+      required: true
+      list:
+        min: 1
+        max: 15
+        collapsible:
+          collapsed: true
+          summary: '{index}. {fields.domanda}'
+      fields:
+      - name: domanda
+        label: Domanda
+        type: string
+        required: true
+        options:
+          maxlength: 90
+      - name: risposta
+        label: Risposta
+        type: text
+        required: true
+        options:
+          maxlength: 600
+  - name: contatti
+    label: Contatti e inviti
+    type: file
+    path: contenuti/contatti.json
+    fields:
+    - name: pagina
+      label: Pagina Contatti
+      type: object
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 36
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 160
+    - name: invito
+      label: Invito in fondo alla pagina
+      type: object
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 36
+      - name: testo
+        label: Testo
+        type: text
+        required: true
+        options:
+          maxlength: 140
+    - name: sede
+      label: Dove siamo
+      type: object
+      fields:
+      - name: titolo
+        label: Titolo
+        type: string
+        required: true
+        options:
+          maxlength: 30
+- name: generali
+  label: Dati generali
+  type: group
+  items:
+  - name: azienda
+    label: Recapiti e orari
+    type: file
+    path: contenuti/azienda.json
+    fields:
+    - name: nome
+      label: Nome dell’azienda
+      type: string
+      required: true
+      options:
+        maxlength: 60
+    - name: nome_breve
+      label: Nome breve, accanto al logo
+      type: string
+      required: true
+      options:
+        maxlength: 20
+    - name: logo
+      label: Logo dell’azienda
+      type: image
+      description: Meglio SVG o PNG con sfondo trasparente.
+      required: true
+      options:
+        media: loghi
+    - name: telefono
+      label: Telefono
+      type: string
+      description: Solo numeri e spazi, senza +39.
+      required: true
+      options:
+        maxlength: 20
+      pattern:
+        regex: ^[0-9][0-9 ]{5,}$
+        message: Solo numeri e spazi
+    - name: email
+      label: Email
+      type: string
+      required: true
+      options:
+        maxlength: 80
+      pattern:
+        regex: ^[^@\s"<>]+@[^@\s"<>]+\.[a-zA-Z]{2,}$
+        message: Controllate l’indirizzo
+    - name: via
+      label: Via e numero
+      type: string
+      required: true
+      options:
+        maxlength: 60
+    - name: cap
+      label: CAP
+      type: string
+      required: true
+      options:
+        maxlength: 5
+      pattern:
+        regex: ^\d{5}$
+        message: 5 numeri
+    - name: comune
+      label: Comune
+      type: string
+      required: true
+      options:
+        maxlength: 40
+    - name: provincia
+      label: Provincia
+      type: string
+      required: true
+      options:
+        maxlength: 2
+      pattern:
+        regex: ^[A-Z]{2}$
+        message: Due lettere maiuscole
+    - name: giorni
+      label: Giorni di apertura
+      type: select
+      required: true
+      options:
+        values:
+        - Da lunedì a venerdì
+        - Da lunedì a sabato
+        - Tutti i giorni
+    - name: mattina
+      label: Orario
+      type: string
+      description: 'Per esempio: 8:00-12:00'
+      required: true
+      options:
+        maxlength: 11
+      pattern:
+        regex: ^\d{1,2}:\d{2}-\d{1,2}:\d{2}$
+        message: 'Scrivete così: 8:00-12:00'
+    - name: pomeriggio
+      label: Secondo orario
+      type: string
+      description: Facoltativo.
+      options:
+        maxlength: 11
+      pattern:
+        regex: ^\d{1,2}:\d{2}-\d{1,2}:\d{2}$
+        message: 'Scrivete così: 8:00-12:00'
+    - name: partita_iva
+      label: Partita IVA
+      type: string
+      required: true
+      options:
+        maxlength: 11
+      pattern:
+        regex: ^\d{11}$
+        message: 11 numeri
+    - name: anno
+      label: Anno di fondazione
+      type: number
+      required: true
+      description: Lo legge Google. Il titolo «Un’impresa di famiglia dal…» si cambia in «L’azienda».
+      options:
+        min: 1900
+        max: 2100
+    - name: frase_finale
+      label: Frase in fondo al sito
+      type: string
+      required: true
+      options:
+        maxlength: 40
+  - name: google
+    label: Testi per Google
+    type: file
+    path: contenuti/google.json
+    fields:
+    - name: titolo
+      label: Titolo nei risultati
+      type: string
+      description: Google di solito ne mostra circa 60 caratteri.
+      required: true
+      options:
+        maxlength: 100
+    - name: descrizione
+      label: Descrizione nei risultati
+      type: text
+      required: true
+      options:
+        maxlength: 230
+    - name: descrizione_social
+      label: Descrizione quando si condivide il link
+      type: text
+      required: true
+      options:
+        maxlength: 200
+settings:
+  content:
+    merge: true
+  config: false

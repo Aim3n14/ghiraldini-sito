@@ -1,0 +1,47 @@
+{
+  "apertura": {
+    "titolo": "Un sistema per ogni\nparte dell’edificio",
+    "testo": "Coperture, terrazze e fondazioni hanno esigenze diverse. Scegliamo il materiale in base alla struttura, alla destinazione d’uso e alla fase del cantiere.",
+    "foto": "foto/edificio.webp",
+    "descrizione": "Un edificio in calcestruzzo con copertura piana, al tramonto"
+  },
+  "titolo": "I nostri sistemi",
+  "sistemi": [
+    {
+      "nome": "Coperture in bitume",
+      "testo": "Per capannoni e coperture piane, nuove o da rifare. Un sistema a più strati che comprende l’isolamento termico.",
+      "fasi": "bitume",
+      "foto": "foto/bitume.webp",
+      "descrizione": "Primo piano della scaglia minerale di una copertura in bitume",
+      "orizzontale": 50,
+      "verticale": 40
+    },
+    {
+      "nome": "Coperture sintetiche",
+      "testo": "Per coperture piane, inclinate o curve. Un manto elastico e continuo che segue i movimenti della struttura.",
+      "fasi": "sintetico",
+      "foto": "foto/sintetico.webp",
+      "descrizione": "Una copertura curva rivestita con un manto chiaro continuo",
+      "orizzontale": 40,
+      "verticale": 60
+    },
+    {
+      "nome": "Terrazze",
+      "testo": "Per terrazze nuove o da ristrutturare. Una malta cementizia elastica sotto la pavimentazione protegge i locali sottostanti.",
+      "fasi": "terrazze",
+      "foto": "foto/terrazza.webp",
+      "descrizione": "Una terrazza pavimentata con parapetto in vetro",
+      "orizzontale": 50,
+      "verticale": 80
+    },
+    {
+      "nome": "Fondazioni e interrati",
+      "testo": "Per garage, cantine e muri controterra. Una membrana bentonitica protegge le strutture a contatto con il terreno.",
+      "fasi": "fondazioni",
+      "foto": "foto/fondazione.webp",
+      "descrizione": "Lo scavo di una fondazione in costruzione",
+      "orizzontale": 40,
+      "verticale": 60
+    }
+  ]
+}

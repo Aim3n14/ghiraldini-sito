@@ -1,0 +1,26 @@
+{
+  "titolo": "In cantiere",
+  "foto": [
+    {
+      "titolo": "Saldatura a caldo.",
+      "testo": "La fiamma unisce i teli di bitume lungo le sovrapposizioni.",
+      "foto": "foto/saldatura.webp",
+      "orizzontale": 50,
+      "verticale": 55
+    },
+    {
+      "titolo": "Malta cementizia elastica.",
+      "testo": "Si applica in due mani, con la rete di rinforzo.",
+      "foto": "foto/malta.webp",
+      "orizzontale": 30,
+      "verticale": 50
+    },
+    {
+      "titolo": "Preparazione del fondo.",
+      "testo": "La superficie viene pulita e trattata prima della posa.",
+      "foto": "foto/primer.webp",
+      "orizzontale": 50,
+      "verticale": 50
+    }
+  ]
+}
