@@ -71,22 +71,22 @@ function impagina() {
 if (document.fonts) document.fonts.ready.then(() => { if (!stretto()) { W = 0; sporco = true; } });
 { const rifai = new ResizeObserver(() => { if (stretto() && W) { W = 0; stato = ''; sporco = true; } }); $$('.blocco').forEach(e => rifai.observe(e)); }
 /* dove cade l'immagine sullo schermo */
-const ZOOM = { b1: 1.05, b2: 1.1, b3: 1.15, b4: 1.2, s1: 1.07, s2: 1.14, t1: 1.08, t2: 1.14, t3: 1.06, f1: 1.12, f2: 1.2 }, FUOCO = { b: [.6, .44], s: [.6, .24], t: [.66, .66], f: [.36, .62] };
-function quadro(n) { const r = telaio(n), z = ZOOM[n]; if (!z) return r; const [x, y] = FUOCO[n[0]]; return { x: r.x - r.w * (z - 1) * x, y: r.y - r.h * (z - 1) * y, w: r.w * z, h: r.h * z }; }
+const ZOOM = { b1: 1.05, b2: 1.1, b3: 1.15, b4: 1.2, s1: 1.07, s2: 1.14, t1: 1.08, t2: 1.14, t3: 1.06, f1: 1.12, f2: 1.2 }, FUOCO = { b: [.6, .44], s: [.6, .24], t: [.66, .66], f: [.36, .84] };
+function quadro(n) { const r = telaio(n); let z = ZOOM[n]; if (!z) return r; if (n[0] === 'f' && stretto()) z = 1 + (z - 1) * .35; const [x, y] = FUOCO[n[0]]; return { x: r.x - r.w * (z - 1) * x, y: r.y - r.h * (z - 1) * y, w: r.w * z, h: r.h * z, s: r.s }; }
 function telaio(n) {
   const largo = LARGHE.has(n), rap = 16 / 9;
   if (stretto()) {
     const t = TEL[n] || TEL[n[0]]; let w, h, y;
     if (largo) { const su = (n === 'raggi' ? Z.dove[0] : Z.alto) + 6, giu = n === 'raggi' ? Z.dove[1] - 8 : A - PIEDE; h = Math.min(W * t[1] / rap, Math.max(W * (n === 'raggi' ? .34 : .44), (giu - su) / .6)); w = h * rap; y = Math.min((su + giu) / 2 - h * .655, giu + h * .03 - h * .95); } /* la casa occupa dal 35% al 95% dell'immagine */
-    else { const fine = Z.lato[n[0]] + 52; h = Math.max(W * t[1] / rap, fine * 1.02); w = h * rap; y = lim((60 + fine - 60) / 2 - h * .5, fine - h, 0); }
-    return { x: w < W ? (W - w) / 2 : lim(W / 2 - w * t[0], W - w, 0), y, w, h };
+    else { const fine = Z.lato[n[0]] + 52; h = Math.max(W * t[1] / rap, fine * 1.02); w = h * rap; y = lim((60 + fine - 60) / 2 - h * .5, fine - h, 0); if (n[0] === 'f') y = fine - 64 - h * .9; } /* fondazioni: la membrana sotto la platea resta sopra il titolo */
+    return { x: w < W ? (W - w) / 2 : lim(W / 2 - w * t[0], W - w, 0), y, w, h, s: n[0] === 'f' ? .1 : .16 };
   }
   const b = 0, alt = A - b; let w = Math.max(W, alt * rap), h = w / rap;
   if (largo) { const m = Math.max(A * .75, (A * .985 - Z.alto - 10) / .595); if (h > m) { h = m; w = h * rap; } } /* monitor larghi e bassi: la casa (dal 32% al 91,5% dell'immagine) resta intera sotto il titolo */
-  let y = largo ? A - h + Math.min(h * .045, 40) : b + (alt - h) * (n[0] === 'f' ? .5 : .3) + (n[0] === 's' ? A * .045 : 0); if (largo) y = Math.min(Math.max(y, Math.min(240, A * .27) - h * .2), A * .985 - h * .915);
+  let y = largo ? A - h + Math.min(h * .045, 40) : b + (alt - h) * (n[0] === 'f' ? .86 : .3) + (n[0] === 's' ? A * .045 : 0); if (largo) y = Math.min(Math.max(y, Math.min(240, A * .27) - h * .2), A * .985 - h * .915);
   return { x: (W - w) / 2 + (largo ? 0 : W * SPOSTA[n[0]]), y, w, h };
 }
-const mescola = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, w: a.w + (b.w - a.w) * f, h: a.h + (b.h - a.h) * f });
+const mescola = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, w: a.w + (b.w - a.w) * f, h: a.h + (b.h - a.h) * f, s: a.s + (b.s - a.s) * f });
 const BORDI = new WeakMap(); /* monitor larghi: cielo e acqua continuano ai lati, sfumati e senza righe */
 function bordi(im) {
   let b = BORDI.get(im); if (b) return b; const iw = im.naturalWidth, ih = im.naturalHeight, L = Math.round(iw * .04);
@@ -99,10 +99,10 @@ function stampa(k, im, r) { /* disegna e prolunga i bordi alto e basso */
   if (r.x > 0 && r.w >= W) { k.save(); k.translate(r.x + .5, 0); k.scale(-1, 1); k.drawImage(im, 0, r.y, r.w, r.h); k.restore(); }
   k.drawImage(im, r.x, r.y, r.w, r.h);
   if (r.w < W - 1 && !stretto()) { const [s, d] = bordi(im), f = r.w * .05, x = r.x + r.w; k.drawImage(s[0], 0, r.y, r.x + 1, r.h); k.drawImage(s[1], r.x, r.y, f, r.h); k.drawImage(d[0], x - 1, r.y, W - x + 1, r.h); k.drawImage(d[1], x - f, r.y, f, r.h); }
-  if (stretto() && g < A) { const z = k.createLinearGradient(0, g - r.h * .16, 0, g); z.addColorStop(0, 'rgba(5,7,12,0)'); z.addColorStop(1, '#05070c'); k.fillStyle = z; k.fillRect(0, g - r.h * .16, W, r.h * .16 + 1); k.fillStyle = '#05070c'; k.fillRect(0, g, W, A - g); }
+  if (stretto() && g < A) { const q = r.h * (r.s || .16), z = k.createLinearGradient(0, g - q, 0, g); z.addColorStop(0, 'rgba(5,7,12,0)'); z.addColorStop(1, '#05070c'); k.fillStyle = z; k.fillRect(0, g - q, W, q + 1); k.fillStyle = '#05070c'; k.fillRect(0, g, W, A - g); }
 }
 /* linea blu: dove si ferma l'acqua, in frazioni dell'immagine */
-const BLU = { b4: [[.334, .392], [.4705, .611], [.852, .469]], s2: [[.337, .148], [.4515, .362], [.834, .276]], t2: [[.348, .574], [.86, .905], [.977, .432]], t3: [[.348, .574], [.86, .905], [.977, .432]], f1: [[.3635, .322], [.3635, .965]], f2: [[.364, .322], [.364, .965]] };
+const BLU = { b4: [[.334, .392], [.4705, .611], [.852, .469]], s2: [[.337, .148], [.4515, .362], [.834, .276]], t2: [[.348, .574], [.86, .905], [.977, .432]], t3: [[.348, .574], [.86, .905], [.977, .432]], f1: [[.373, .216], [.373, .864], [1, .864]], f2: [[.3725, .216], [.3725, .862], [1, .862]] };
 let filo = 0, filoDi = '';
 function blu(n, q) { const P = BLU[n]; if (!P || q <= 0) return; const r = quadro(n); c.save(); c.setTransform(R, 0, 0, R, 0, 0); c.beginPath(); let L = 0; P.forEach((p, i) => { const x = r.x + p[0] * r.w, y = r.y + p[1] * r.h; if (i) { L += Math.hypot(x - P.x, y - P.y); c.lineTo(x, y); } else c.moveTo(x, y); P.x = x; P.y = y; }); c.lineCap = c.lineJoin = 'round'; c.setLineDash([L * q, L * 2]); c.strokeStyle = 'rgba(44,98,255,.35)'; c.lineWidth = stretto() ? 9 : 14; c.stroke(); c.strokeStyle = '#4c80ff'; c.lineWidth = stretto() ? 2.5 : 4; c.stroke(); c.restore(); }
 const LINEA = new Path2D('M291.5 683L309.4 682.4L310.3 710.9L1217.9 675.9L1218 455.8L1235 455.7L1235 479.8L1660.9 475L1661.2 452.3L1675.8 452.2L1669.5 833.8L1950 815.6L1950.3 805L1964.9 804.1L1956.2 1129.2L1979.4 1126.6L1978.9 1142.2L1235.5 1228.4L1235.7 1054.1');
